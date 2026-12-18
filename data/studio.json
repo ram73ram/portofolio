@@ -1,0 +1,96 @@
+{
+  "brand": {
+    "name": "R.space",
+    "series": "SERIES 01",
+    "tagline": "Kado & undangan digital interaktif, dibuat dengan rasa.",
+    "subline": "Studio produk digital kreatif — dibuka langsung dari HP tanpa instal aplikasi.",
+    "footerNote": "SKETCHBOOK NO. 01 · BLIND BOX STUDIO",
+    "whatsappNumber": "6281234567890",
+    "whatsappDefaultMessage": "Halo R.space! Aku lihat katalog Blind Box-nya dan tertarik pesan produk digital custom.",
+    "shopeeUrl": "",
+    "tiktokUrl": "",
+    "instagramUrl": ""
+  },
+  "items": [
+    {
+      "id": "ultah-interaktif",
+      "number": "01",
+      "seriesTotal": "03",
+      "status": "live",
+      "statusLabel": "LIVE",
+      "category": "Kado Digital",
+      "title": "Ucapan Ultah Interaktif",
+      "hook": "Amplop kado pastel dengan kue lilin yang bisa ditiup, tumpukan Polaroid kenangan, dan surat personal langsung di layar HP.",
+      "priceLabel": "Mulai Rp 25.000",
+      "accent": "cobalt",
+      "art": "cake",
+      "features": [
+        "Nama penerima otomatis menyapa lewat link khusus",
+        "Lilin kue interaktif, efek confetti, & melodi lembut",
+        "Tumpukan foto Polaroid bisa digeser + tombol balas WA"
+      ],
+      "demoUrl": "./demo/ultah/?to=Kamu",
+      "orderMessage": "Halo R.space! Aku mau pesan Ucapan Ultah Interaktif (Series 01). Boleh info cara kirim foto dan teksnya?"
+    },
+    {
+      "id": "undangan-wedding",
+      "number": "02",
+      "seriesTotal": "03",
+      "status": "soon",
+      "statusLabel": "SOON",
+      "category": "Undangan Digital",
+      "title": "Undangan Wedding",
+      "hook": "Undangan pernikahan minimalis hangat bergaya majalah dengan nama tamu dinamis dan konfirmasi kehadiran langsung ke WhatsApp.",
+      "priceLabel": "Estimasi Rp 75.000",
+      "accent": "sage",
+      "art": "envelope",
+      "features": [
+        "Tema elegan & rapi, nyaman dibaca keluarga di HP",
+        "RSVP langsung terisi otomatis ke WhatsApp mempelai",
+        "Bonus generator link nama tamu tanpa batas"
+      ],
+      "demoUrl": "",
+      "orderMessage": "Halo R.space! Aku tertarik booking duluan untuk Undangan Wedding Editorial + RSVP WA. Kapan bisa mulai?"
+    },
+    {
+      "id": "kado-pixel-mini",
+      "number": "03",
+      "seriesTotal": "03",
+      "status": "soon",
+      "statusLabel": "SOON",
+      "category": "Varian Spesial",
+      "title": "Kado Mini-Game Pixel",
+      "hook": "Kartu ucapan retro bergaya konsol genggam dengan mini-quest lucu sebelum membuka hadiah rahasia di layar akhir.",
+      "priceLabel": "Estimasi Rp 35.000",
+      "accent": "sunflower",
+      "art": "console",
+      "features": [
+        "Estetika retro pixel tajam & ringan di semua HP",
+        "Efek suara 8-bit hangat tanpa file audio berat",
+        "Cocok untuk kado anniversary, wisuda, atau minta maaf"
+      ],
+      "demoUrl": "",
+      "orderMessage": "Halo R.space! Aku mau request duluan untuk Kado Mini-Game Pixel Retro nih!"
+    },
+    {
+      "id": "about-rspace",
+      "number": "BONUS",
+      "seriesTotal": "",
+      "status": "creator",
+      "statusLabel": "STUDIO",
+      "category": "Tentang Pembuat",
+      "title": "Halo dari R.space!",
+      "hook": "Ruang kreatif kecil yang merancang web kado, ucapan, dan undangan interaktif agar momen spesial terasa lebih hidup dari sekadar gambar statis.",
+      "priceLabel": "Terima Custom",
+      "accent": "rose",
+      "art": "crayonbox",
+      "features": [
+        "Cepat dibuka di HP Indonesia tanpa perlu instal aplikasi",
+        "Bisa custom warna, cerita, foto, hingga tombol WA",
+        "Pengerjaan cepat — kirim data hari ini, langsung siap bagikan"
+      ],
+      "demoUrl": "./demo/ultah/?to=Sahabat",
+      "orderMessage": "Halo R.space! Aku mau tanya-tanya soal bikin kado atau undangan digital custom."
+    }
+  ]
+}

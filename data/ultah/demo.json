@@ -1,0 +1,58 @@
+{
+  "isDemo": true,
+  "recipientName": "Nadia",
+  "senderName": "Raka",
+  "age": 22,
+  "eventDate": "15 Desember 2026",
+  "envelopeTitle": "Ada kiriman kecil untukmu",
+  "envelopeNote": "Buka pelan-pelan ya, tiap lembarnya menyimpan sedikit doa dan kenangan untuk hari spesialmu.",
+  "cakeHeading": "Selamat Ulang Tahun",
+  "cakeSubtext": "Pejamkan mata, simpan satu harapan baik, lalu tiup lilinnya lewat mic HP atau ketuk langsung.",
+  "wishUnlockedText": "Semua lilin padam — semoga setiap harapan baikmu tahun ini pelan-pelan menemukan jalannya.",
+  "voiceNote": {
+    "enabled": true,
+    "audioUrl": "",
+    "title": "Side A · Pesan Suara untuk Nadia",
+    "subtitle": "Pasang volume pelan-pelan, lalu tekan putar untuk mendengarkan pesan spesial sebelum membuka surat.",
+    "durationLabel": "0:15",
+    "demoNote": "Preview Add-on VN · Pada orderan Paket Plus VN, bagian ini memutar rekaman suara asli dari pengirim."
+  },
+  "letterGreeting": "Selamat bertambah usia,",
+  "letterParagraphs": [
+    "Terima kasih sudah terus berjalan sejauh ini, tetap hangat di hari-hari yang melelahkan, dan selalu membuat orang di sekitarmu merasa pulang.",
+    "Di umur yang baru ini, semoga hal-hal baik datang tepat pada waktunya — rezeki yang lapang, hati yang tenang, dan banyak alasan kecil untuk tersenyum setiap hari.",
+    "Jangan lupa beristirahat ya. Kamu pantas dirayakan, hari ini dan seterusnya."
+  ],
+  "letterHighlight": "Kamu pantas dirayakan, hari ini dan seterusnya.",
+  "letterClosing": "Dengan doa paling baik,",
+  "replyWhatsappNumber": "6281234567890",
+  "replyDefaultNote": "Makasih banyak ya Raka! Kado ultahnya manis banget, aku sampai senyum-senyum sendiri.",
+  "studioOrderWhatsapp": "6281234567890",
+  "studioOrderMessage": "Halo R.space! Aku habis coba demo Ucapan Ultah Korean Stationery (tiup lilin mic + Add-on VN + coret scrapbook) dan mau pesan versi custom.",
+  "polaroids": [
+    {
+      "id": "p1",
+      "date": "MEI 2026",
+      "caption": "Kopi sore & obrolan panjang yang tak pernah habis",
+      "imageUrl": "./assets/polaroid-coffee.webp",
+      "fit": "cover",
+      "position": "center"
+    },
+    {
+      "id": "p2",
+      "date": "AGS 2026",
+      "caption": "Jalan santai saat langit senja sedang seindah ini",
+      "imageUrl": "./assets/polaroid-sunset.webp",
+      "fit": "cover",
+      "position": "center"
+    },
+    {
+      "id": "p3",
+      "date": "NOV 2026",
+      "caption": "Tertawa sampai lupa waktu — sore favorit tahun ini",
+      "imageUrl": "./assets/polaroid-picnic.webp",
+      "fit": "cover",
+      "position": "center"
+    }
+  ]
+}

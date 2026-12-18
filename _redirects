@@ -1,0 +1,3 @@
+# Cloudflare Workers & Pages clean route helpers
+/ultah /demo/ultah/ 302
+/u/* /demo/ultah/?c=:splat 302

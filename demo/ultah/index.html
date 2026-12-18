@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ucapan Ulang Tahun Interaktif — R.space</title>
+  <meta name="description" content="Kado ulang tahun digital bergaya Korean Stationery & Watercolor: buka amplop wax seal, tiup lilin sungguhan pakai mic HP, geser Polaroid, dengarkan Voice Note, baca surat, lalu coret scrapbook dan kirim ke WhatsApp." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%23FCF8F0' stroke='%23A84457' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23A84457'/%3E%3Cpath d='M16 20.5c-3-2.1-4.8-3.9-4.8-6 0-1.5 1.1-2.6 2.5-2.6 1 0 1.8.6 2.3 1.5.5-.9 1.3-1.5 2.3-1.5 1.4 0 2.5 1.1 2.5 2.6 0 2.1-1.8 3.9-4.8 6Z' fill='%23FCF8F0'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/tokens.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="linen-texture" aria-hidden="true"></div>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Frosted Stationery Header with Dynamic 5 or 6 Step Dots -->
+  <header class="top-bar">
+    <div class="top-bar__inner">
+      <div class="top-bar__left">
+        <button type="button" id="prevPageBtn" class="pill-control" hidden aria-label="Kembali ke halaman sebelumnya">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" /><path d="M11 6l-6 6 6 6" />
+          </svg>
+          <span>Kembali</span>
+        </button>
+
+        <a id="backToStudio" class="pill-control pill-control--link" href="../../" aria-label="Kembali ke katalog R.space">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" /><path d="M11 6l-6 6 6 6" />
+          </svg>
+          <span>R.space</span>
+        </a>
+      </div>
+
+      <div class="step-dots" id="stepDots" aria-label="Progres halaman cerita" role="status"></div>
+
+      <div class="top-bar__right">
+        <button type="button" id="soundToggle" class="pill-control" aria-pressed="true" aria-label="Matikan atau nyalakan efek suara">
+          <span id="soundToggleIcon" aria-hidden="true"></span>
+          <span id="soundToggleLabel">Suara</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="story-shell" id="storyShell" data-page="envelope">
+    <!-- ==================== PAGE 1: KOREAN STATIONERY ENVELOPE ==================== -->
+    <section class="story-page is-active" id="pageEnvelope" data-page-id="envelope" aria-label="Amplop kado ulang tahun tertutup">
+      <div class="stationery-card envelope-card" id="envelopeCard">
+        <div class="card-inner-frame" aria-hidden="true"></div>
+        <img class="botanical-sprig botanical-sprig--envelope" src="./assets/botanical.webp" alt="" aria-hidden="true" />
+
+        <!-- Scalloped Vintage Postage Stamp -->
+        <div class="postage-stamp" aria-hidden="true">
+          <div class="postage-stamp__inner">
+            <span class="postage-stamp__mark">AIR MAIL</span>
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+              <path d="M14 23c-5-3.4-7.8-6.4-7.8-9.5 0-2.4 1.8-4.2 4.1-4.2 1.6 0 2.9.9 3.7 2.3.8-1.4 2.1-2.3 3.7-2.3 2.3 0 4.1 1.8 4.1 4.2 0 3.1-2.8 6.1-7.8 9.5Z" fill="#A84457" opacity="0.85" />
+            </svg>
+            <span class="postage-stamp__year">2026</span>
+          </div>
+        </div>
+
+        <p class="stationery-date" id="envelopeDate">15 Desember 2026</p>
+        <h1 class="serif-title envelope-recipient">
+          Untuk <em id="envelopeRecipientName">Nadia</em>
+        </h1>
+        <p class="stationery-sub" id="envelopeNote">Buka pelan-pelan ya, tiap lembarnya menyimpan sedikit doa dan kenangan untuk hari spesialmu.</p>
+
+        <!-- Tactile Cotton Envelope with Satin Ribbon & 3D Burgundy Wax Seal -->
+        <div class="envelope-visual">
+          <div class="envelope-pocket">
+            <div class="envelope-ribbon-h" aria-hidden="true"></div>
+            <div class="envelope-letter-peek">
+              <span class="peek-title" id="peekTitle">Selamat Ulang Tahun</span>
+            </div>
+            <div class="envelope-flap"></div>
+            <button type="button" id="waxSealBtn" class="wax-seal-btn" aria-label="Ketuk segel lilin untuk membuka amplop">
+              <span class="wax-seal-ring" aria-hidden="true"></span>
+              <svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true">
+                <path d="M16 24.5c-5.4-3.8-8.2-7-8.2-10.3 0-2.7 2-4.7 4.5-4.7 1.7 0 3.1 1 3.7 2.5.6-1.5 2-2.5 3.7-2.5 2.5 0 4.5 2 4.5 4.7 0 3.3-2.8 6.5-8.2 10.3Z" fill="rgba(252,248,240,0.9)" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="envelope-from">Dengan hangat, <strong id="envelopeSenderName">Raka</strong></p>
+
+        <button type="button" id="openEnvelopeBtn" class="gift-cta gift-cta--primary">
+          <span>Buka Amplop Kado</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: WATERCOLOR CAKE & REAL MIC BLOW-OUT ==================== -->
+    <section class="story-page" id="pageCake" data-page-id="cake" hidden aria-labelledby="cakeHeading">
+      <div class="stationery-card cake-panel">
+        <div class="card-inner-frame" aria-hidden="true"></div>
+
+        <div class="age-pill" id="ageBadge">22 Tahun</div>
+        <h2 class="serif-title" id="cakeHeading">
+          Selamat Ulang Tahun, <em id="cakeRecipientName">Nadia</em>
+        </h2>
+        <p class="stationery-sub" id="cakeSubtext">Pejamkan mata, simpan satu harapan baik, lalu tiup lilinnya lewat mic HP atau ketuk langsung.</p>
+
+        <!-- Hand-Painted Watercolor Cake + 3 Delicate Interactive Taper Candles -->
+        <div class="cake-stage">
+          <div class="candles-row" id="candlesRow" role="group" aria-label="Tiga lilin ulang tahun yang bisa ditiup">
+            <button type="button" class="candle-btn" data-candle="0" aria-pressed="false" aria-label="Tiup lilin pertama">
+              <span class="smoke-puff" aria-hidden="true"></span>
+              <span class="flame" aria-hidden="true"></span>
+              <span class="candle-wick" aria-hidden="true"></span>
+              <span class="candle-stick candle-stick--blush" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="candle-btn candle-btn--tall" data-candle="1" aria-pressed="false" aria-label="Tiup lilin kedua">
+              <span class="smoke-puff" aria-hidden="true"></span>
+              <span class="flame" aria-hidden="true"></span>
+              <span class="candle-wick" aria-hidden="true"></span>
+              <span class="candle-stick candle-stick--cream" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="candle-btn" data-candle="2" aria-pressed="false" aria-label="Tiup lilin ketiga">
+              <span class="smoke-puff" aria-hidden="true"></span>
+              <span class="flame" aria-hidden="true"></span>
+              <span class="candle-wick" aria-hidden="true"></span>
+              <span class="candle-stick candle-stick--sage" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <img
+            class="watercolor-cake-img"
+            src="./assets/cake.webp"
+            alt="Kue ulang tahun krim stroberi lukisan cat air"
+            width="640"
+            height="556"
+          />
+        </div>
+
+        <!-- Mic Wind Meter & Blow Actions -->
+        <div class="blow-controls" id="blowControls">
+          <div class="mic-meter" id="micMeter" hidden>
+            <div class="mic-meter__head">
+              <span id="micStatusLabel">Mic aktif — dekatkan &amp; tiup layar HP!</span>
+              <span class="tabular-num" id="candleCounterMic">0 / 3</span>
+            </div>
+            <div class="mic-meter__track">
+              <div class="mic-meter__fill" id="micMeterFill"></div>
+            </div>
+          </div>
+
+          <div class="blow-action-row">
+            <button type="button" id="micBlowBtn" class="gift-cta gift-cta--primary">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0" />
+                <path d="M12 18v3" /><path d="M8.5 21h7" />
+              </svg>
+              <span id="micBlowLabel">Aktifkan Mic &amp; Tiup Lilin</span>
+            </button>
+
+            <button type="button" id="holdBlowBtn" class="gift-cta gift-cta--secondary">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 9h10a3 3 0 1 0-3-3" />
+                <path d="M3 13h14a3 3 0 1 1-3 3" />
+                <path d="M5 17h6" />
+              </svg>
+              <span>Tahan untuk Tiup (Tanpa Mic)</span>
+            </button>
+          </div>
+
+          <p class="blow-hint" id="blowHint">Lilin ditiup: 0 / 3 · Bisa juga ketuk tiap lilin langsung</p>
+        </div>
+
+        <!-- Unlocked After All 3 Candles Blown -->
+        <div class="wish-unlock-box" id="wishBanner" hidden>
+          <p class="wish-banner-text" id="wishUnlockedText"></p>
+          <button type="button" id="toPolaroidBtn" class="gift-cta gift-cta--primary">
+            <span>Lanjut ke Kenangan</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" /><path d="M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: SQUARE POLAROID MEMORY DECK ==================== -->
+    <section class="story-page" id="pagePolaroids" data-page-id="polaroids" hidden aria-labelledby="polaroidHeading">
+      <div class="stationery-card polaroid-panel">
+        <div class="card-inner-frame" aria-hidden="true"></div>
+
+        <div class="section-head">
+          <h2 class="serif-title serif-title--sm" id="polaroidHeading">Kenangan Kecil <em>Kita</em></h2>
+          <span class="deck-counter tabular-num" id="deckCounter">1 / 3</span>
+        </div>
+        <p class="stationery-sub stationery-sub--left">Geser atau ketuk tiap foto Polaroid perlahan untuk membuka lembaran berikutnya.</p>
+
+        <div class="polaroid-deck" id="polaroidDeck" aria-live="polite"></div>
+
+        <div class="deck-controls">
+          <button type="button" id="nextPolaroidBtn" class="gift-cta gift-cta--secondary">
+            <span>Lihat Foto Berikutnya</span>
+          </button>
+          <button type="button" id="afterPolaroidBtn" class="gift-cta gift-cta--primary" hidden>
+            <span id="afterPolaroidLabel">Dengar Pesan Suara</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" /><path d="M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4 (ADD-ON UPSELL): FOCUSED VOICE NOTE PAGE ==================== -->
+    <section class="story-page" id="pageVoiceNote" data-page-id="voicenote" hidden aria-labelledby="vnHeading">
+      <div class="stationery-card vn-panel">
+        <div class="card-inner-frame" aria-hidden="true"></div>
+        <img class="botanical-sprig botanical-sprig--vn" src="./assets/botanical.webp" alt="" aria-hidden="true" />
+
+        <div class="age-pill">Pesan Suara Khusus</div>
+        <h2 class="serif-title serif-title--sm" id="vnHeading">Ada Suara untuk <em id="vnRecipientName">Nadia</em></h2>
+        <p class="stationery-sub" id="vnSubtitle">Pasang volume pelan-pelan, lalu tekan putar untuk mendengarkan pesan spesial sebelum membuka surat.</p>
+
+        <!-- Boutique Korean Mini-Cassette / Audio Postcard -->
+        <div class="cassette-shell" id="cassetteShell">
+          <div class="cassette-label">
+            <div class="cassette-label__top">
+              <span class="cassette-side">SIDE A</span>
+              <span class="cassette-tag" id="vnSenderTag">Dari Raka</span>
+            </div>
+            <p class="cassette-title" id="vnTitle">Side A · Pesan Suara untuk Nadia</p>
+
+            <!-- Tape Window with Spinning Antique-Gold Spools -->
+            <div class="cassette-window" aria-hidden="true">
+              <div class="tape-spool tape-spool--left"><span></span></div>
+              <div class="tape-bridge"></div>
+              <div class="tape-spool tape-spool--right"><span></span></div>
+            </div>
+          </div>
+
+          <!-- Animated Waveform Bars + Scrubber -->
+          <div class="vn-player-bar">
+            <button type="button" id="vnPlayBtn" class="vn-play-btn" aria-pressed="false" aria-label="Putar atau jeda pesan suara">
+              <span id="vnPlayIcon" aria-hidden="true"></span>
+            </button>
+
+            <div class="vn-progress-col">
+              <div class="vn-waveform" id="vnWaveform" aria-hidden="true"></div>
+              <div class="vn-time-row">
+                <span class="tabular-num" id="vnCurrentTime">0:00</span>
+                <span class="tabular-num" id="vnDurationTime">0:15</span>
+              </div>
+            </div>
+          </div>
+
+          <audio id="vnAudioEl" preload="metadata" hidden></audio>
+        </div>
+
+        <p class="vn-demo-caption" id="vnDemoCaption" hidden></p>
+
+        <button type="button" id="toLetterFromVnBtn" class="gift-cta gift-cta--primary">
+          <span>Lanjut Baca Surat</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" /><path d="M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: PRESSED-FLOWER STATIONERY LETTER ==================== -->
+    <section class="story-page" id="pageLetter" data-page-id="letter" hidden aria-labelledby="letterGreeting">
+      <div class="stationery-card letter-panel">
+        <div class="card-inner-frame" aria-hidden="true"></div>
+        <img class="botanical-sprig botanical-sprig--letter" src="./assets/botanical.webp" alt="" aria-hidden="true" />
+
+        <p class="letter-eyebrow-date" id="letterDateTop">15 Desember 2026</p>
+        <h2 class="serif-title serif-title--sm" id="letterGreeting">Selamat bertambah usia,</h2>
+        <div class="gold-divider" aria-hidden="true"><span></span></div>
+
+        <div class="letter-body" id="letterBody"></div>
+
+        <div class="letter-sign">
+          <span id="letterClosing">Dengan doa paling baik,</span>
+          <strong id="letterSenderName">Raka</strong>
+        </div>
+
+        <button type="button" id="toFinaleBtn" class="gift-cta gift-cta--primary">
+          <span>Satukan Semua Momen</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" /><path d="M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: FULL-CARD DRAWABLE SCRAPBOOK FINALE ==================== -->
+    <section class="story-page story-page--finale" id="pageFinale" data-page-id="finale" hidden aria-labelledby="finaleTitle">
+      <!-- Stationery Crayon Drawing Bar -->
+      <div class="doodle-bar-card">
+        <div class="doodle-bar-top">
+          <div>
+            <h3 class="serif-title serif-title--xs">Coret Langsung di Atas <em>Scrapbook</em></h3>
+            <p class="doodle-bar-sub">Lingkari foto Polaroid favoritmu atau beri tanda tangan di atas kartu.</p>
+          </div>
+          <button type="button" id="drawModeToggle" class="mode-toggle-btn is-drawing" aria-pressed="true">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span id="drawModeLabel">Mode Coret: ON</span>
+          </button>
+        </div>
+
+        <div class="doodle-tools-row">
+          <div class="crayon-swatches" role="radiogroup" aria-label="Pilih warna tinta krayon">
+            <button type="button" class="swatch is-active" data-color="#A84457" style="--sw:#A84457" aria-label="Pressed Rose" aria-checked="true"></button>
+            <button type="button" class="swatch" data-color="#35507A" style="--sw:#35507A" aria-label="Indigo Ink" aria-checked="false"></button>
+            <button type="button" class="swatch" data-color="#C48A2C" style="--sw:#C48A2C" aria-label="Antique Gold" aria-checked="false"></button>
+            <button type="button" class="swatch" data-color="#3F7358" style="--sw:#3F7358" aria-label="Botanical Sage" aria-checked="false"></button>
+          </div>
+          <div class="doodle-edit-btns">
+            <button type="button" id="undoDoodleBtn" class="mini-tool-btn">Undo</button>
+            <button type="button" id="clearDoodleBtn" class="mini-tool-btn">Hapus</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Drawable Korean Stationery Scrapbook Card -->
+      <article class="stationery-card finale-card is-drawable" id="scrapbookStage">
+        <div class="card-inner-frame" aria-hidden="true"></div>
+        <div class="washi-tape washi-tape--top" aria-hidden="true"></div>
+        <img class="botanical-sprig botanical-sprig--finale" src="./assets/botanical.webp" alt="" aria-hidden="true" />
+
+        <div class="finale-header">
+          <span class="age-pill" id="finaleBadge">22 Tahun · 3/3 Lilin Ditiup</span>
+          <h2 class="serif-title" id="finaleTitle">Scrapbook Momen <em id="finaleRecipientName">Nadia</em></h2>
+          <p class="finale-date" id="finaleDate">15 Desember 2026</p>
+        </div>
+
+        <div class="finale-collage" id="finaleCollage"></div>
+
+        <blockquote class="finale-quote">
+          <p id="finaleQuoteText">"Kamu pantas dirayakan, hari ini dan seterusnya."</p>
+          <footer>
+            — <strong id="finaleSenderName">Raka</strong>
+            <span id="finaleVnBadge" class="finale-vn-tag" hidden>· Disertai Pesan Suara</span>
+          </footer>
+        </blockquote>
+
+        <div class="scrapbook-reply-box">
+          <span class="scrapbook-reply-label" id="scrapbookReplyLabel">BALASAN &amp; TANDA TANGAN NADIA</span>
+          <p class="scrapbook-reply-live" id="scrapbookReplyLive">Makasih banyak ya Raka! Kado ultahnya manis banget, aku sampai senyum-senyum sendiri.</p>
+          <span class="doodle-hint-inline" id="doodlePlaceholder">Coret bebas pakai jari di atas kartu &amp; foto ini...</span>
+        </div>
+
+        <canvas id="doodleCanvas" class="doodle-overlay-canvas" aria-label="Kanvas coretan langsung di atas kartu Scrapbook"></canvas>
+      </article>
+
+      <!-- Reply Text Editor + Export PNG & Share to WA -->
+      <article class="stationery-card reply-controls-panel">
+        <label class="field-label" for="replyNoteInput">Tulis pesan balasan untuk <strong id="doodleSenderTarget">Raka</strong></label>
+        <textarea id="replyNoteInput" class="reply-textarea" rows="2" maxlength="160" placeholder="Tulis pesan manis buat pengirim..."></textarea>
+
+        <div class="share-actions">
+          <button type="button" id="shareScrapbookWaBtn" class="gift-cta gift-cta--wa">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3.2c-4.9 0-8.8 3.8-8.8 8.5 0 1.6.5 3.2 1.3 4.5L3.3 20.8l4.8-1.2c1.2.7 2.5 1 3.9 1 4.9 0 8.8-3.8 8.8-8.5S16.9 3.2 12 3.2Z" />
+              <path d="M9.3 8.8c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.1.2-.2.3-.1.5.4.8 1.2 1.6 2.1 2 .2.1.4.1.5-.1l.6-.6c.2-.2.5-.2.7-.1l1.5.7c.3.1.4.3.4.5 0 .7-.4 1.4-1.1 1.7-.7.3-1.6.3-2.6-.1-1.9-.7-3.6-2.3-4.4-4.2-.5-1.1-.4-2.3.1-3.1Z" />
+            </svg>
+            <span>Kirim Scrapbook ke WhatsApp</span>
+          </button>
+
+          <div class="share-secondary-row">
+            <button type="button" id="downloadScrapbookBtn" class="gift-cta gift-cta--secondary gift-cta--sm">
+              Simpan Gambar (PNG)
+            </button>
+            <button type="button" id="replayStoryBtn" class="gift-cta gift-cta--secondary gift-cta--sm">
+              Ulangi Cerita
+            </button>
+          </div>
+        </div>
+
+        <div class="export-result" id="exportResult" hidden>
+          <p class="export-status" id="exportStatus"></p>
+          <img id="exportPreviewImg" class="export-preview-img" alt="Hasil gambar Scrapbook Momen siap kirim ke WhatsApp" />
+          <a id="directWaOpenLink" class="gift-cta gift-cta--wa" href="#" target="_blank" rel="noopener noreferrer">
+            Buka Chat WhatsApp Pengirim
+          </a>
+        </div>
+      </article>
+
+      <!-- Demo Mode Customizer (Hidden automatically when isDemo: false) -->
+      <aside class="demo-studio-bar" id="demoStudioBar" hidden aria-label="Coba custom nama penerima dan pesan di R.space">
+        <div class="demo-studio-bar__head">
+          <strong>Mode Demo R.space · Korean Stationery Edition</strong>
+          <span>Coba ganti nama penerima lalu ulangi dari Halaman 1:</span>
+        </div>
+        <form class="demo-name-form" id="demoNameForm">
+          <label class="sr-only" for="demoNameInput">Nama penerima</label>
+          <input id="demoNameInput" type="text" maxlength="28" placeholder="Ketik nama (mis. Sinta)..." autocomplete="off" />
+          <button type="submit" class="gift-cta gift-cta--primary gift-cta--sm">Ganti Nama</button>
+        </form>
+        <a id="studioOrderBtn" class="gift-cta gift-cta--secondary" href="#" target="_blank" rel="noopener noreferrer">
+          Pesan Custom di R.space (WA)
+        </a>
+      </aside>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

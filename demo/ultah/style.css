@@ -1,0 +1,1103 @@
+/* ==========================================================================
+   R.space Product #1 — Ucapan Ultah Interaktif v3
+   Art Direction: Korean Stationery & Watercolor Boutique
+   Mobile-first (390x844), GPU-composited motion, zero heavy outlines
+   ========================================================================== */
+
+:root {
+  --ks-linen: #F5EEE5;
+  --ks-paper: #FCF8F0;
+  --ks-card-tint: #F7F0E4;
+  --ks-blush: #F3DFDC;
+  --ks-blush-soft: #FAF0EE;
+  --ks-rose: #A84457;
+  --ks-rose-dark: #8B3445;
+  --ks-gold: #C89B54;
+  --ks-gold-soft: #F9F0DE;
+  --ks-sage: #3F7358;
+  --ks-sage-dark: #2F5B44;
+  --ks-ink: #2E2320;
+  --ks-muted: #736058;
+  --ks-hairline: rgba(98, 72, 60, 0.16);
+  --ks-hairline-soft: rgba(98, 72, 60, 0.1);
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --shadow-paper: 0 2px 5px rgba(72, 48, 38, 0.04), 0 20px 44px -18px rgba(88, 56, 46, 0.18);
+  --shadow-soft: 0 2px 6px rgba(72, 48, 38, 0.05), 0 10px 24px -12px rgba(88, 56, 46, 0.15);
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--ks-linen);
+  background-image:
+    radial-gradient(ellipse 68% 48% at 10% 8%, rgba(243, 212, 214, 0.56) 0%, transparent 65%),
+    radial-gradient(ellipse 64% 50% at 92% 92%, rgba(246, 226, 192, 0.52) 0%, transparent 65%);
+  color: var(--ks-ink);
+  overflow-x: hidden;
+}
+
+/* Subtle static woven linen grain (60fps mobile friendly) */
+.linen-texture {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.035;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(60, 42, 32, 0.5) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(60, 42, 32, 0.35) 0 1px, transparent 1px 4px);
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Sticky Frosted Stationery Top Bar
+   ========================================================================== */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background-color: rgba(245, 238, 229, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ks-hairline-soft);
+}
+
+.top-bar__inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+
+.top-bar__left { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+.top-bar__right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+
+.step-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(252, 248, 240, 0.72);
+  border: 1px solid var(--ks-hairline-soft);
+}
+
+.step-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: rgba(115, 96, 88, 0.25);
+  transition: transform 220ms var(--ease-out), background-color 220ms var(--ease-out);
+}
+
+.step-dot.is-done { background-color: rgba(168, 68, 87, 0.45); }
+.step-dot.is-active { background-color: var(--ks-rose); transform: scale(1.42); }
+
+.pill-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--ks-paper);
+  border: 1px solid var(--ks-hairline);
+  color: var(--ks-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 2px 6px -4px rgba(72, 48, 38, 0.14);
+  transition: transform 150ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+
+.pill-control:active { transform: scale(0.96); }
+.pill-control[aria-pressed="false"] { color: var(--ks-muted); background-color: #EFE7DB; }
+
+/* ==========================================================================
+   Paged Story Shell
+   ========================================================================== */
+.story-shell {
+  width: 100%;
+  max-width: 472px;
+  margin: 0 auto;
+  padding: 18px 16px 36px;
+}
+
+.story-page {
+  min-height: calc(100dvh - 112px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  animation: pageTurn 360ms var(--ease-out) both;
+}
+
+.story-page--finale {
+  justify-content: flex-start;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+@keyframes pageTurn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Luxury Cotton Stationery Card Surface
+   ========================================================================== */
+.stationery-card {
+  position: relative;
+  width: 100%;
+  padding: 28px 22px 24px;
+  border-radius: 20px;
+  background-color: var(--ks-paper);
+  border: 1px solid var(--ks-hairline);
+  box-shadow: var(--shadow-paper);
+  overflow: hidden;
+}
+
+/* Delicate inset double-frame border (Korean Boutique Cardstock signature) */
+.card-inner-frame {
+  position: absolute;
+  inset: 9px;
+  border-radius: 13px;
+  border: 1px solid rgba(182, 146, 108, 0.24);
+  pointer-events: none;
+  z-index: 1;
+}
+
+:where(.stationery-card > *) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hand-painted pressed flower watercolor accent (true RGBA transparent WebP) */
+.botanical-sprig {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.72;
+  z-index: 1;
+}
+
+.botanical-sprig--envelope {
+  width: 68px;
+  top: 12px;
+  left: 10px;
+  transform: rotate(-14deg);
+  opacity: 0.68;
+}
+
+.botanical-sprig--vn {
+  width: 46px;
+  top: 10px;
+  left: 10px;
+  transform: rotate(-16deg);
+  opacity: 0.52;
+}
+
+.botanical-sprig--letter {
+  width: 64px;
+  top: 14px;
+  right: 14px;
+  transform: rotate(10deg);
+  opacity: 0.66;
+}
+
+.botanical-sprig--finale {
+  width: 64px;
+  top: 12px;
+  left: 10px;
+  transform: rotate(-16deg);
+  opacity: 0.62;
+}
+
+/* ==========================================================================
+   Editorial Serif Typography
+   ========================================================================== */
+.serif-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 7.6vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--ks-ink);
+  text-wrap: balance;
+}
+
+.serif-title em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--ks-rose);
+}
+
+.serif-title--sm { font-size: clamp(1.72rem, 6.4vw, 2.05rem); }
+.serif-title--xs { font-size: 1.42rem; }
+
+.stationery-date {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ks-muted);
+}
+
+.stationery-sub {
+  margin: 10px auto 18px;
+  max-width: 32ch;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ks-muted);
+}
+
+.stationery-sub--left {
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+}
+
+.age-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--ks-gold-soft);
+  border: 1px solid rgba(200, 155, 84, 0.42);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6B5125;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Refined Stationery CTA Buttons
+   ========================================================================== */
+.gift-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 18px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: transform 150ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+.gift-cta:active { transform: scale(0.975); }
+
+.gift-cta--primary {
+  background-color: var(--ks-rose);
+  color: var(--ks-paper);
+  box-shadow: 0 6px 16px -8px rgba(168, 68, 87, 0.55);
+}
+
+.gift-cta--secondary {
+  background-color: var(--ks-card-tint);
+  color: var(--ks-ink);
+  border-color: var(--ks-hairline);
+}
+
+.gift-cta--wa {
+  background-color: var(--ks-sage);
+  color: var(--ks-paper);
+  box-shadow: 0 6px 16px -8px rgba(63, 115, 88, 0.52);
+}
+
+.gift-cta--sm {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.83rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gift-cta--primary:hover { background-color: var(--ks-rose-dark); }
+  .gift-cta--secondary:hover { background-color: #EFE5D5; }
+  .gift-cta--wa:hover { background-color: var(--ks-sage-dark); }
+  .wax-seal-btn:hover { transform: translate3d(-50%, -2px, 0) scale(1.06); }
+}
+
+/* ==========================================================================
+   PAGE 1: COTTON ENVELOPE + 3D BURGUNDY WAX SEAL
+   ========================================================================== */
+.envelope-card {
+  text-align: center;
+  padding-top: 38px;
+  transition: transform 300ms var(--ease-out), opacity 240ms var(--ease-out);
+}
+
+.envelope-card.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.96);
+}
+
+.postage-stamp {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: auto;
+  z-index: 3;
+  padding: 4px;
+  background-color: var(--ks-paper);
+  border: 1.5px dashed rgba(168, 68, 87, 0.42);
+  border-radius: 4px;
+  transform: rotate(3.5deg);
+  box-shadow: 0 2px 6px rgba(72, 48, 38, 0.08);
+}
+
+.postage-stamp__inner {
+  width: 44px;
+  height: 52px;
+  border: 1px solid rgba(168, 68, 87, 0.25);
+  background-color: var(--ks-blush-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+.postage-stamp__mark,
+.postage-stamp__year {
+  font-size: 0.46rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ks-rose);
+}
+
+.envelope-recipient {
+  padding: 0 40px;
+}
+
+.envelope-visual {
+  perspective: 960px;
+  width: 100%;
+  max-width: 288px;
+  margin: 4px auto 20px;
+}
+
+.envelope-pocket {
+  position: relative;
+  height: 174px;
+  border-radius: 12px;
+  background: linear-gradient(162deg, #F6E4E1 0%, #ECCFC9 100%);
+  border: 1px solid rgba(138, 88, 82, 0.28);
+  box-shadow: 0 12px 28px -14px rgba(108, 58, 56, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  overflow: visible;
+}
+
+/* Soft satin silk ribbon across envelope */
+.envelope-ribbon-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 14px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, rgba(255, 252, 248, 0.45) 0%, rgba(214, 174, 152, 0.32) 55%, rgba(168, 122, 102, 0.18) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.envelope-pocket::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(31deg, transparent 49%, rgba(122, 74, 68, 0.14) 49.7%, transparent 50.6%),
+    linear-gradient(-31deg, transparent 49%, rgba(122, 74, 68, 0.14) 49.7%, transparent 50.6%);
+}
+
+.envelope-letter-peek {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 22px;
+  height: 108px;
+  border-radius: 8px;
+  background-color: var(--ks-paper);
+  border: 1px solid var(--ks-hairline);
+  box-shadow: 0 4px 12px rgba(72, 48, 38, 0.08);
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: transform 440ms var(--ease-spring) 100ms, opacity 200ms var(--ease-out) 80ms;
+  z-index: 1;
+}
+
+.peek-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.38rem;
+  font-weight: 600;
+  color: var(--ks-rose);
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 98px;
+  background: linear-gradient(180deg, #F8EAE7 0%, #E7C4BD 100%);
+  border-radius: 11px 11px 0 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 3px 4px rgba(102, 56, 52, 0.16));
+  transform-origin: top center;
+  transition: transform 440ms var(--ease-out);
+  z-index: 3;
+}
+
+.envelope-card.is-opening .envelope-flap { transform: rotateX(165deg); }
+.envelope-card.is-opening .envelope-letter-peek { opacity: 1; transform: translate3d(0, -34px, 0); z-index: 4; }
+
+/* Sculpted 3D Burgundy Wax Seal */
+.wax-seal-btn {
+  position: absolute;
+  left: 50%;
+  top: 68px;
+  z-index: 5;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #C86073 0%, #A84457 52%, #7D2A3A 100%);
+  box-shadow:
+    0 6px 14px -3px rgba(102, 34, 48, 0.45),
+    inset 0 2px 3px rgba(255, 226, 232, 0.35),
+    inset 0 -3px 5px rgba(72, 18, 28, 0.45);
+  display: grid;
+  place-items: center;
+  transform: translate3d(-50%, 0, 0);
+  transition: transform 200ms var(--ease-spring), opacity 220ms var(--ease-out);
+}
+
+.wax-seal-ring {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1.2px solid rgba(252, 234, 238, 0.35);
+  pointer-events: none;
+}
+
+.wax-seal-btn:active { transform: translate3d(-50%, 0, 0) scale(0.94); }
+.envelope-card.is-opening .wax-seal-btn { opacity: 0; transform: translate3d(-50%, -12px, 0) scale(0.88); }
+
+.envelope-from {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  color: var(--ks-muted);
+}
+
+.envelope-from strong {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ks-ink);
+}
+
+/* ==========================================================================
+   PAGE 2: WATERCOLOR CAKE + DELICATE TAPER CANDLES + MIC BLOW
+   ========================================================================== */
+.cake-panel {
+  text-align: center;
+}
+
+.cake-stage {
+  position: relative;
+  z-index: auto;
+  width: 266px;
+  margin: 2px auto 10px;
+  padding-top: 56px;
+}
+
+.watercolor-cake-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 14px rgba(108, 74, 58, 0.13));
+  user-select: none;
+  pointer-events: none;
+}
+
+.candles-row {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  z-index: 4;
+}
+
+.candle-btn {
+  position: relative;
+  width: 44px;
+  height: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+  border-radius: 10px;
+  transition: transform 150ms var(--ease-out);
+}
+
+.candle-btn:active { transform: scale(0.94); }
+
+.candle-wick {
+  width: 1.6px;
+  height: 5px;
+  background-color: #4A3832;
+  border-radius: 2px;
+}
+
+.candle-stick {
+  width: 9px;
+  height: 38px;
+  border-radius: 4px 4px 2px 2px;
+  box-shadow: inset -2px 0 3px rgba(92, 60, 48, 0.16), 0 2px 4px rgba(72, 48, 38, 0.14);
+}
+
+.candle-btn--tall .candle-stick { height: 46px; }
+.candle-stick--blush { background: repeating-linear-gradient(-30deg, #E8B4BE, #E8B4BE 5px, #F9E5E9 5px, #F9E5E9 9px); }
+.candle-stick--cream { background: repeating-linear-gradient(-30deg, #EED08E, #EED08E 5px, #FBF3DE 5px, #FBF3DE 9px); }
+.candle-stick--sage { background: repeating-linear-gradient(-30deg, #A9C7B4, #A9C7B4 5px, #E4EFE8 5px, #E4EFE8 9px); }
+
+.flame {
+  width: 12px;
+  height: 20px;
+  margin-bottom: -1px;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(circle at 50% 74%, #FFFCE6 0%, #F7C259 54%, #DF6A45 100%);
+  box-shadow: 0 0 14px rgba(247, 194, 89, 0.78);
+  transform-origin: bottom center;
+  animation: flameFlicker 0.9s ease-in-out infinite alternate;
+  transition: opacity 220ms var(--ease-out), transform 110ms linear;
+}
+
+.candle-btn.is-windy .flame { animation: none; }
+@keyframes flameFlicker { from { transform: scale(0.94) rotate(-2.5deg); } to { transform: scale(1.06) rotate(2.5deg); } }
+
+.smoke-puff {
+  position: absolute;
+  top: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: rgba(132, 118, 112, 0.42);
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.6);
+  pointer-events: none;
+}
+
+.candle-btn.is-blown .flame { opacity: 0; transform: scale(0.5) translate3d(0, -6px, 0); animation: none; }
+.candle-btn.is-blown .smoke-puff { animation: smokeRise 750ms var(--ease-out) forwards; }
+@keyframes smokeRise { 0% { opacity: 0.7; transform: translate3d(0,8px,0) scale(0.7); } 100% { opacity: 0; transform: translate3d(5px,-24px,0) scale(1.9); } }
+
+.blow-controls { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+.mic-meter { padding: 10px 12px; border-radius: 12px; background-color: var(--ks-card-tint); border: 1px solid var(--ks-hairline); text-align: left; }
+.mic-meter__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 0.78rem; font-weight: 600; color: var(--ks-ink); }
+.mic-meter__track { width: 100%; height: 8px; border-radius: 999px; background-color: rgba(98, 72, 60, 0.12); overflow: hidden; }
+.mic-meter__fill { width: 100%; height: 100%; background: linear-gradient(90deg, var(--ks-gold) 0%, var(--ks-rose) 100%); transform-origin: left center; transform: scaleX(0.04); transition: transform 80ms linear; }
+.blow-action-row { display: flex; flex-direction: column; gap: 8px; }
+.blow-hint { margin: 2px 0 0; font-size: 0.8rem; font-weight: 500; color: var(--ks-muted); font-variant-numeric: tabular-nums; }
+
+.wish-unlock-box { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; animation: pageTurn 280ms var(--ease-out) both; }
+.wish-banner-text { margin: 0; padding: 13px 15px; border-radius: 13px; background-color: #EDF4EF; border: 1px solid rgba(63, 115, 88, 0.28); color: #264B38; font-size: 0.88rem; font-weight: 500; line-height: 1.5; }
+
+/* ==========================================================================
+   PAGE 3: INSTAX SQUARE (1:1) WATERCOLOR POLAROID DECK
+   ========================================================================== */
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+.deck-counter { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ks-muted); }
+
+.polaroid-deck {
+  position: relative;
+  height: 360px;
+  width: 100%;
+  max-width: 282px;
+  margin: 10px auto 18px;
+}
+
+.polaroid-card {
+  position: absolute;
+  inset: 0;
+  padding: 12px 12px 16px;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(98, 72, 60, 0.14);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  transition: transform 320ms var(--ease-spring), opacity 220ms var(--ease-out);
+}
+
+.polaroid-card[data-pos="0"] { z-index: 3; cursor: grab; touch-action: none; transform: translate3d(0, 0, 0) rotate(-1.4deg); }
+.polaroid-card[data-pos="0"].is-dragging { cursor: grabbing; transition: none; }
+.polaroid-card[data-pos="1"] { z-index: 2; pointer-events: none; transform: translate3d(6px, 6px, 0) scale(0.96) rotate(2.4deg); }
+.polaroid-card[data-pos="2"] { z-index: 1; pointer-events: none; transform: translate3d(-6px, 10px, 0) scale(0.92) rotate(-2.8deg); }
+
+.polaroid-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 68px;
+  height: 19px;
+  transform: translate3d(-50%, 0, 0) rotate(-2deg);
+  background-color: rgba(226, 200, 152, 0.56);
+  border-left: 1px dashed rgba(98, 72, 60, 0.15);
+  border-right: 1px dashed rgba(98, 72, 60, 0.15);
+}
+
+.polaroid-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  overflow: hidden;
+  background-color: var(--ks-card-tint);
+}
+
+.polaroid-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+.polaroid-frame img[data-fit="contain"] { object-fit: contain; object-position: center; }
+
+.polaroid-meta { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
+.polaroid-date { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; color: var(--ks-muted); }
+.polaroid-caption { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 1.18rem; font-weight: 600; line-height: 1.22; color: var(--ks-ink); }
+.deck-controls { display: flex; flex-direction: column; gap: 9px; }
+
+/* ==========================================================================
+   PAGE 4 (ADD-ON UPSELL): BOUTIQUE MINI-CASSETTE VOICE NOTE PLAYER
+   ========================================================================== */
+.vn-panel { text-align: center; }
+
+.cassette-shell {
+  margin: 4px 0 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #F5E5E1 0%, #EAD3CC 100%);
+  border: 1px solid rgba(138, 88, 82, 0.28);
+  box-shadow: 0 12px 26px -14px rgba(102, 54, 52, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cassette-label {
+  padding: 12px 14px 14px;
+  border-radius: 10px;
+  background-color: var(--ks-paper);
+  border: 1px solid var(--ks-hairline);
+  text-align: left;
+}
+
+.cassette-label__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ks-rose);
+}
+
+.cassette-tag { color: var(--ks-muted); letter-spacing: 0.04em; text-transform: none; }
+
+.cassette-title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: var(--ks-ink);
+}
+
+.cassette-window {
+  height: 54px;
+  border-radius: 27px;
+  background-color: #362A27;
+  border: 2px solid rgba(200, 155, 84, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tape-bridge {
+  flex: 1;
+  height: 16px;
+  margin: 0 14px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, rgba(252, 248, 240, 0.14) 0 4px, transparent 4px 10px);
+  border-top: 1px solid rgba(252, 248, 240, 0.18);
+  border-bottom: 1px solid rgba(252, 248, 240, 0.18);
+}
+
+.tape-spool {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FCF8F0 0 26%, #C89B54 27% 52%, #59443D 53% 100%);
+  border: 2px dashed rgba(252, 248, 240, 0.7);
+  display: grid;
+  place-items: center;
+  animation: spoolSpin 2.6s linear infinite;
+  animation-play-state: paused;
+}
+
+.cassette-shell.is-playing .tape-spool {
+  animation-play-state: running;
+}
+
+@keyframes spoolSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vn-player-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(252, 248, 240, 0.88);
+  border: 1px solid var(--ks-hairline);
+}
+
+.vn-play-btn {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--ks-rose);
+  color: var(--ks-paper);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 14px -6px rgba(168, 68, 87, 0.58);
+  transition: transform 150ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+
+.vn-play-btn:active { transform: scale(0.94); }
+
+.vn-progress-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vn-waveform {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.vn-bar {
+  flex: 1;
+  height: var(--bar-h, 40%);
+  border-radius: 999px;
+  background-color: rgba(115, 96, 88, 0.24);
+  transform-origin: center;
+  transition: background-color 160ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+.vn-bar.is-filled {
+  background-color: var(--ks-rose);
+}
+
+.cassette-shell.is-playing .vn-bar.is-filled {
+  animation: wavePulse 0.9s ease-in-out infinite alternate;
+  animation-delay: var(--bar-delay, 0ms);
+}
+
+@keyframes wavePulse {
+  from { transform: scaleY(0.76); }
+  to { transform: scaleY(1.18); }
+}
+
+.vn-time-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ks-muted);
+}
+
+.vn-demo-caption {
+  margin: -4px 0 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background-color: var(--ks-gold-soft);
+  border: 1px dashed rgba(200, 155, 84, 0.5);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #6B5125;
+}
+
+/* ==========================================================================
+   PAGE 5: PRESSED-FLOWER STATIONERY LETTER
+   ========================================================================== */
+.letter-panel {
+  padding-top: 32px;
+}
+
+.letter-eyebrow-date {
+  margin: 0 0 6px;
+  padding-right: 68px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ks-muted);
+}
+
+.letter-panel .serif-title {
+  padding-right: 68px;
+}
+
+.gold-divider {
+  display: flex;
+  align-items: center;
+  margin: 14px 0 18px;
+}
+
+.gold-divider span {
+  display: block;
+  width: 48px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--ks-gold), transparent);
+}
+
+.letter-body {
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  font-size: 0.93rem;
+  line-height: 1.72;
+  color: var(--ks-ink);
+}
+
+.letter-body p { margin: 0; }
+
+.letter-sign {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 22px;
+  font-size: 0.84rem;
+  color: var(--ks-muted);
+}
+
+.letter-sign strong {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.85rem;
+  font-weight: 600;
+  color: var(--ks-rose);
+  line-height: 1.15;
+}
+
+/* ==========================================================================
+   PAGE 6: FULL-CARD DRAWABLE KOREAN STATIONERY SCRAPBOOK FINALE
+   ========================================================================== */
+.doodle-bar-card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background-color: var(--ks-paper);
+  border: 1px solid var(--ks-hairline);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.doodle-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.doodle-bar-sub { margin: 2px 0 0; font-size: 0.76rem; line-height: 1.4; color: var(--ks-muted); }
+
+.mode-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ks-hairline);
+  background-color: var(--ks-card-tint);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ks-ink);
+  white-space: nowrap;
+}
+
+.mode-toggle-btn.is-drawing { background-color: var(--ks-rose); color: var(--ks-paper); border-color: var(--ks-rose); }
+.mode-dot { width: 7px; height: 7px; border-radius: 50%; background-color: currentColor; }
+
+.finale-card {
+  user-select: none;
+  overflow: visible;
+  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+.finale-card.is-drawable {
+  border: 1.5px dashed rgba(168, 68, 87, 0.55);
+  box-shadow: 0 20px 44px -18px rgba(168, 68, 87, 0.22);
+}
+
+.washi-tape {
+  position: absolute;
+  width: 82px;
+  height: 20px;
+  top: -10px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0) rotate(-2deg);
+  background-color: rgba(226, 200, 152, 0.58);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.doodle-overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 15;
+  border-radius: 20px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.finale-card:not(.is-drawable) .doodle-overlay-canvas {
+  pointer-events: none;
+  touch-action: auto;
+}
+
+.finale-header { text-align: center; margin-bottom: 16px; }
+.finale-date { margin: 5px 0 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ks-muted); }
+
+.finale-collage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+
+.mini-polaroid {
+  padding: 5px 5px 9px;
+  border-radius: 5px;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(98, 72, 60, 0.14);
+  box-shadow: 0 4px 12px -6px rgba(72, 48, 38, 0.2);
+  transform: rotate(var(--mini-rot, 0deg));
+}
+
+.mini-polaroid__img { width: 100%; aspect-ratio: 1 / 1; border-radius: 2px; overflow: hidden; background: var(--ks-card-tint); }
+.mini-polaroid__img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.mini-polaroid__img img[data-fit="contain"] { object-fit: contain; object-position: center; }
+.mini-polaroid__date { display: block; margin-top: 6px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ks-muted); text-align: center; }
+
+.finale-quote {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: var(--ks-blush-soft);
+  border: 1px dashed rgba(168, 68, 87, 0.34);
+  text-align: center;
+}
+
+.finale-quote p { margin: 0 0 6px; font-family: var(--font-serif); font-style: italic; font-size: 1.24rem; font-weight: 600; line-height: 1.25; color: var(--ks-ink); }
+.finale-quote footer { font-size: 0.8rem; color: var(--ks-muted); }
+.finale-vn-tag { color: var(--ks-rose); font-weight: 600; }
+
+.scrapbook-reply-box {
+  padding: 14px 16px 24px;
+  border-radius: 14px;
+  background-color: #FFFDF9;
+  background-image: radial-gradient(rgba(98, 72, 60, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid var(--ks-hairline);
+  min-height: 144px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.scrapbook-reply-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: var(--ks-rose); }
+.scrapbook-reply-live { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--ks-ink); overflow-wrap: anywhere; }
+.doodle-hint-inline { margin-top: auto; padding-top: 12px; text-align: center; font-family: var(--font-serif); font-style: italic; font-size: 1.05rem; color: rgba(115, 96, 88, 0.56); }
+
+/* Reply Controls */
+.reply-controls-panel { display: flex; flex-direction: column; gap: 10px; padding: 20px 18px; }
+.field-label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ks-ink); }
+.reply-textarea { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--ks-hairline); background-color: #FFFFFF; font-size: 0.9rem; line-height: 1.5; color: var(--ks-ink); resize: vertical; min-height: 74px; }
+
+.doodle-tools-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 8px; flex-wrap: wrap; }
+.crayon-swatches { display: flex; align-items: center; gap: 8px; }
+.swatch { width: 28px; height: 28px; border-radius: 50%; background-color: var(--sw); border: 2.5px solid var(--ks-paper); box-shadow: 0 0 0 1.4px rgba(46, 35, 32, 0.24); transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+.swatch.is-active { transform: scale(1.14); box-shadow: 0 0 0 2.2px var(--ks-ink); }
+.doodle-edit-btns { display: flex; gap: 6px; }
+.mini-tool-btn { min-height: 34px; padding: 4px 11px; border-radius: 9px; background-color: var(--ks-card-tint); border: 1px solid var(--ks-hairline); font-size: 0.76rem; font-weight: 700; color: var(--ks-ink); }
+.mini-tool-btn:active { transform: scale(0.96); }
+
+.share-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.share-secondary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.share-secondary-row .gift-cta--sm { width: 100%; }
+
+.export-result { margin-top: 8px; padding: 14px; border-radius: 14px; background-color: #EEF5F0; border: 1px solid rgba(63, 115, 88, 0.3); display: flex; flex-direction: column; gap: 10px; animation: pageTurn 260ms var(--ease-out) both; }
+.export-status { margin: 0; font-size: 0.82rem; font-weight: 600; color: #264B38; line-height: 1.45; }
+.export-preview-img { width: 100%; max-width: 264px; margin: 0 auto; border-radius: 10px; border: 1px solid var(--ks-hairline); box-shadow: var(--shadow-soft); }
+
+/* Demo Mode Bar */
+.demo-studio-bar { padding: 18px; border-radius: 16px; background-color: var(--ks-paper); border: 1.5px dashed rgba(168, 68, 87, 0.35); display: flex; flex-direction: column; gap: 11px; }
+.demo-studio-bar__head { display: flex; flex-direction: column; gap: 2px; font-size: 0.82rem; color: var(--ks-muted); }
+.demo-studio-bar__head strong { font-size: 0.88rem; color: var(--ks-rose); }
+.demo-name-form { display: flex; gap: 8px; }
+.demo-name-form input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--ks-hairline); background-color: #FFFFFF; font-size: 0.9rem; color: var(--ks-ink); }

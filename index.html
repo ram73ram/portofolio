@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>R.space — Blind Box Studio &amp; Kado Digital Interaktif</title>
+  <meta name="description" content="Sobek kotak Blind Box R.space dan coba koleksi kado ucapan ultah, undangan digital, dan micro-web interaktif buatan tangan untuk layar HP." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%23E4C08E' stroke='%231F1C1A' stroke-width='2.5'/%3E%3Crect x='2' y='10' width='28' height='6' fill='%23D93B30'/%3E%3Ctext x='16' y='26' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='800' fill='%231F1C1A'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/portfolio.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <main id="stage" class="stage" data-state="sealed" data-theme="day">
+    <div class="sketchbook-sheet">
+      <!-- Warm Night Lamp Spotlight Cone -->
+      <div class="lamp-glow" aria-hidden="true"></div>
+
+      <!-- Subtle Static Sketchbook Margin Doodles -->
+      <svg class="margin-doodle margin-doodle--tl" width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true">
+        <path d="M12 24l4-9 4 9 9 3-9 3-4 9-4-9-9-3 9-3Z" stroke="#29589E" stroke-width="2" stroke-linejoin="round" />
+        <circle cx="42" cy="14" r="4" stroke="#D93B30" stroke-width="2" />
+      </svg>
+      <svg class="margin-doodle margin-doodle--br" width="66" height="44" viewBox="0 0 66 44" fill="none" aria-hidden="true">
+        <path d="M8 28c10-12 20 8 30-4s16 6 22-4" stroke="#2D7A56" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="14" cy="12" r="3.5" stroke="#F2B729" stroke-width="2" />
+      </svg>
+
+      <!-- Top Desk Controls -->
+      <header class="desk-top">
+        <div class="desk-top__left">
+          <button type="button" id="repackBtn" class="prop-btn prop-btn--repack" aria-label="Masukkan kembali koleksi ke dalam kotak Blind Box">
+            <span id="repackIcon" aria-hidden="true"></span>
+            <span>Tutup Box</span>
+          </button>
+        </div>
+
+        <button type="button" id="lampBtn" class="lamp-prop" aria-pressed="false" aria-label="Nyalakan atau matikan lampu meja malam">
+          <span id="lampIcon" aria-hidden="true"></span>
+        </button>
+
+        <div class="desk-top__right">
+          <button type="button" id="orderStampBtn" class="prop-btn prop-btn--stamp" aria-label="Buka kartu pesan custom via WhatsApp">
+            <span id="stampIcon" aria-hidden="true"></span>
+            <span>Pesan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Center Interactive Stage -->
+      <section class="desk-center" aria-label="Meja Sketchbook Blind Box R.space">
+        <!-- STATE 1: SEALED BLIND BOX -->
+        <div class="box-wrapper" id="boxWrapper">
+          <div class="blind-box" id="blindBox">
+            <div class="blind-box__top-cap">
+              <span class="box-brand-pill">
+                <span class="box-brand-dot" aria-hidden="true"></span>
+                <span id="boxBrandName">R.space</span>
+              </span>
+              <span class="box-series" id="boxSeries">SERIES 01</span>
+            </div>
+
+            <!-- 1:1 Pointer Drag Tear Strip -->
+            <div class="tear-track" id="tearTrack">
+              <div class="tear-liner" id="tearLiner" aria-hidden="true">TERBUKA!</div>
+              <button
+                type="button"
+                id="tearStrip"
+                class="tear-strip"
+                aria-label="Geser atau ketuk pita merah ini untuk merobek dan membuka Blind Box R.space"
+              >
+                <span class="tear-strip__label">
+                  <span>TARIK SOBEK</span>
+                  <span id="tearArrowIcon" aria-hidden="true"></span>
+                </span>
+                <span class="tear-strip__perfs" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </span>
+              </button>
+            </div>
+
+            <div class="blind-box__body">
+              <div class="blind-box__art" id="boxCoverArt"></div>
+              <h1 class="blind-box__title">Blind Box Karya</h1>
+              <p class="blind-box__desc" id="boxTagline">Kado &amp; undangan digital interaktif, dibuat dengan rasa.</p>
+              <div class="blind-box__specs">
+                <span id="boxCountLabel">4 KOLEKSI</span>
+                <span>EDISI KRAYON</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="box-hint" id="boxHint">Geser pita merah ke kanan — atau ketuk untuk buka</p>
+        </div>
+
+        <!-- STATE 2: OPENED COLLECTIBLES -->
+        <div class="collectibles-layer" id="collectiblesLayer" aria-hidden="true">
+          <h2 class="collectibles-heading">Pilih satu koleksi untuk dicoba</h2>
+          <div class="collectibles-grid" id="collectiblesGrid"></div>
+          <p class="collectibles-cue">Ketuk kartu mana saja untuk lihat detail &amp; demo</p>
+        </div>
+      </section>
+
+      <!-- Persistent Bottom Bar -->
+      <footer class="desk-bottom">
+        <div class="desk-brand">
+          <span class="desk-brand__name" id="footerBrand">R.space</span>
+          <span class="desk-brand__sub" id="footerSub">Studio produk digital kreatif</span>
+        </div>
+        <span class="desk-print" id="footerPrint">SKETCHBOOK NO. 01 · BLIND BOX STUDIO</span>
+        <button type="button" id="soundBtn" class="sound-btn" aria-pressed="true" aria-label="Matikan atau nyalakan efek suara">
+          <span id="soundIcon" aria-hidden="true"></span>
+          <span id="soundLabel">Suara</span>
+        </button>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Collectible 2-Panel Modal -->
+  <div id="itemModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <article class="modal-card" id="itemModalCard">
+      <button type="button" id="itemModalClose" class="modal-close" aria-label="Tutup kartu detail">
+        <span id="itemModalCloseIcon" aria-hidden="true"></span>
+      </button>
+
+      <div class="modal-panel-art" id="modalPanelArt">
+        <div class="modal-serial">
+          <span id="modalSerialText">NO. 01 / 03</span>
+          <span id="modalStatusPill" class="status-pill status-pill--live">LIVE DEMO</span>
+        </div>
+        <div class="modal-art-frame" id="modalArtFrame"></div>
+      </div>
+
+      <div class="modal-panel-body">
+        <span class="modal-category" id="modalCategory">Kado Digital</span>
+        <h2 class="modal-title" id="modalTitle">Ucapan Ultah Interaktif</h2>
+        <p class="modal-hook" id="modalHook"></p>
+        <ul class="modal-features" id="modalFeatures"></ul>
+        <div class="modal-price-row" id="modalPrice">Mulai Rp 25.000</div>
+        <div class="modal-actions" id="modalActions"></div>
+        <p class="modal-esc-note">Ketuk luar kartu atau tekan ESC untuk menutup</p>
+      </div>
+    </article>
+  </div>
+
+  <!-- Quick Order Stamp Modal -->
+  <div id="orderModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle" aria-hidden="true">
+    <article class="modal-card order-card" id="orderModalCard">
+      <button type="button" id="orderModalClose" class="modal-close" aria-label="Tutup kartu pesan custom">
+        <span id="orderModalCloseIcon" aria-hidden="true"></span>
+      </button>
+      <span class="modal-category">Pesan Custom · R.space</span>
+      <h2 class="modal-title" id="orderModalTitle">Mau bikin versi custom?</h2>
+      <p class="modal-hook">Kirim nama, foto, dan pesan lewat WhatsApp — pengerjaan cepat tanpa ribet, langsung dapat link siap bagikan ke pasangan, sahabat, atau tamu undangan.</p>
+      <div class="modal-actions" id="orderModalActions"></div>
+      <p class="modal-esc-note">Tanpa biaya hosting bulanan · Ringan dibuka di semua HP</p>
+    </article>
+  </div>
+
+  <script type="module" src="./js/portfolio.js"></script>
+</body>
+</html>

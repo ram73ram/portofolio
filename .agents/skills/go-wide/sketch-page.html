@@ -1,0 +1,713 @@
+<!doctype html>
+<!--
+  go-wide sketch page. Copy this file to design/<screen>/go-wide.html, then fill in three things:
+
+  1. The manifest (script#go-wide-data): the screen, the platform, and one entry per sketch, Yours first.
+  2. template#shared: the app's fonts, colour tokens and base styles. Every sketch gets it.
+  3. One <template id="sketch-<id>"> per sketch: its own markup, <style> and <script>.
+
+  Leave the page shell (everything below "PAGE SHELL") as it is. Each sketch runs in its own frame,
+  so its styles can't leak and its errors can't break the others.
+
+  Inside a sketch you get:
+    html[data-theme="light|dark"]     style both themes from this
+    html[data-motion="reduced|full"]  and gw.reducedMotion: skip or shorten motion when reduced
+    gw.haptic("light")                shows where a haptic goes (light, medium, heavy, success, warning, error, selection)
+    gw.tone(660, 0.12)                a short tone, only after a tap and only with sound on
+    gw.audio()                        the AudioContext for your own sounds, or null when sound is off
+    gw.on(fn)                         called when theme, motion or sound changes
+  Relative paths (fonts, images) resolve from this file's folder.
+
+  Live mode, for small changes to a web screen that already runs:
+    Add "live": "/path" to the manifest: the address of the real screen on the app's own server.
+    Yours is then the real page, untouched ("Now"). A sketch with "base": "live" loads the real page too,
+    and its template only adds to it: a <style> with the changes, and a <script> that moves things
+    after load. Nothing in the app's files changes. This page must be served from the app's own server
+    (same address), so put it in a folder the app serves but never deploys, and say so.
+    Live frames have a fixed height (default 800 on desktop); each one scrolls on its own.
+
+  Manifest fields, per sketch:
+    id        matches template id="sketch-<id>"
+    name      the idea's short name ("Yours" for the person's own)
+    yours     true for the person's own design
+    n         its number in the ideas table
+    kind      Same idea, new layout | A different answer | Borrowed | Radical
+    layer     Look | Motion | Sound | Haptics | Words | Rules
+    note      one line: what the idea is
+    try       the one thing to do with it ("Hold the can to pour")
+    answers   the question the sketch answers
+    frame     phone | browser | canvas (default: browser on web, phone otherwise). On the web,
+              the page shows a Desktop row and a Phone row; the Width switch picks one or both.
+    width, height   for canvas; for a browser frame, height in px (default 800) or "auto" to fit
+              a section of a page to its content
+    image     Yours only: a screenshot path instead of a template
+    base      "live" to start from the real page (needs "live" in the manifest)
+    sound     true if it plays sound (shows the sound switch)
+    standIns  true if some words are marked stand-ins ("Needs words")
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Going wide</title>
+
+<script type="application/json" id="go-wide-data">
+{
+  "app": "Sprout",
+  "screen": "Watering a plant",
+  "platform": "ios",
+  "sketches": [
+    {
+      "id": "yours", "name": "Yours", "yours": true,
+      "note": "A list of plants, each with a Water button."
+    },
+    {
+      "id": "pour", "n": 1, "name": "Pour it", "kind": "Borrowed", "layer": "Motion",
+      "note": "Hold the can and the water level rises, like pouring from a real one.",
+      "try": "Press and hold the can, then let go.",
+      "answers": "Does holding feel like watering, or just slower than a tap?"
+    },
+    {
+      "id": "thanks", "n": 2, "name": "It says thanks", "kind": "A different answer", "layer": "Words",
+      "note": "The plant answers you in its own voice once it's watered.",
+      "try": "Tap Water a few times.",
+      "answers": "Is a talking plant charming, or too much on the tenth day?",
+      "standIns": true
+    },
+    {
+      "id": "rain", "n": 3, "name": "Make it rain", "kind": "Radical", "layer": "Sound",
+      "note": "There's no button. Tap the sky and it rains on every plant that needs it.",
+      "try": "Tap the sky, with sound on.",
+      "answers": "Can people tell which plants got watered without a list?",
+      "sound": true
+    }
+  ]
+}
+</script>
+
+<!-- The app's fonts, tokens and base styles. Every sketch includes this. -->
+<template id="shared">
+<style>
+  :root{--bg:#F3F6EF;--card:#fff;--ink:#17210F;--mute:#5E6B55;--leaf:#3E8E41;--water:#2F7FD8;--line:rgba(23,33,15,.1)}
+  [data-theme="dark"]{--bg:#0F140D;--card:#182016;--ink:#E9F0E2;--mute:#9AA88F;--leaf:#6CC36F;--water:#62A8F5;--line:rgba(233,240,226,.12)}
+  body{background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  .bar{padding:58px 20px 8px;font-weight:700;font-size:32px;letter-spacing:-.02em}
+  .standin{background:repeating-linear-gradient(-45deg,transparent 0 6px,rgba(127,127,127,.12) 6px 12px);border-radius:4px}
+</style>
+</template>
+
+<!-- EXAMPLE sketches: replace these with the real ones. -->
+<template id="sketch-yours">
+<style>
+  .row{display:flex;align-items:center;gap:12px;margin:0 16px 10px;padding:14px;background:var(--card);border-radius:16px}
+  .dot{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--leaf) 22%,transparent)}
+  .row b{display:block}.row small{color:var(--mute)}
+  .row button{margin-left:auto;border:0;border-radius:999px;padding:8px 14px;background:var(--water);color:#fff;font:600 14px/1 inherit}
+</style>
+<div class="bar">Plants</div>
+<div class="row"><span class="dot"></span><div><b>Fern</b><small>Thirsty today</small></div><button>Water</button></div>
+<div class="row"><span class="dot"></span><div><b>Monstera</b><small>In 2 days</small></div><button>Water</button></div>
+<div class="row"><span class="dot"></span><div><b>Basil</b><small>Thirsty today</small></div><button>Water</button></div>
+</template>
+
+<template id="sketch-pour">
+<style>
+  .wrap{height:100vh;display:grid;place-items:center;align-content:center;gap:28px;user-select:none;-webkit-user-select:none}
+  .pot{width:170px;height:210px;border-radius:24px 24px 60px 60px;background:var(--card);position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
+  .lvl{position:absolute;inset:auto 0 0;height:0;background:color-mix(in srgb,var(--water) 70%,transparent)}
+  .can{border:0;border-radius:999px;padding:18px 30px;background:var(--water);color:#fff;font:600 17px/1 inherit;touch-action:none;transition:transform .15s}
+  .can:active{transform:scale(.96)}
+  [data-motion="reduced"] .can{transition:none}
+  p{color:var(--mute);margin:0}
+</style>
+<div class="wrap">
+  <div class="pot"><div class="lvl" id="lvl"></div></div>
+  <p id="msg">Fern is thirsty</p>
+  <button class="can" id="can">Hold to pour</button>
+</div>
+<script>
+  const lvl = document.getElementById('lvl'), can = document.getElementById('can'), msg = document.getElementById('msg');
+  let level = 0, raf = 0, full = false;
+  function step(){ level = Math.min(100, level + 0.9); lvl.style.height = level + '%';
+    if (level >= 100 && !full){ full = true; gw.haptic('success'); msg.textContent = 'Fern has had enough'; stop(); return; }
+    raf = requestAnimationFrame(step); }
+  function start(e){ e.preventDefault(); if (full) return; gw.haptic('light');
+    if (gw.reducedMotion){ level = 100; step(); return; } raf = requestAnimationFrame(step); }
+  function stop(){ cancelAnimationFrame(raf); }
+  can.addEventListener('pointerdown', start);
+  ['pointerup','pointerleave','pointercancel'].forEach(t => can.addEventListener(t, stop));
+</script>
+</template>
+
+<template id="sketch-thanks">
+<style>
+  .wrap{height:100vh;display:grid;place-items:center;align-content:center;gap:18px;padding:0 28px;text-align:center}
+  .leaf{font-size:88px;line-height:1;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+  .said .leaf{transform:scale(1.08) rotate(-4deg)}
+  [data-motion="reduced"] .leaf{transition:none}
+  q{font-size:22px;font-weight:600;quotes:none;min-height:2.6em}
+  button{border:0;border-radius:999px;padding:14px 26px;background:var(--water);color:#fff;font:600 16px/1 inherit}
+</style>
+<div class="wrap" id="wrap">
+  <div class="leaf" aria-hidden="true">🌿</div>
+  <q id="line">I'm a little dry.</q>
+  <button id="w">Water</button>
+</div>
+<script>
+  // Stand-in lines: the person writes the real ones.
+  const LINES = ['Ahh. Thank you.', 'That hit the spot.', 'Same time tomorrow?'];
+  let i = 0;
+  document.getElementById('w').onclick = () => {
+    document.getElementById('line').textContent = LINES[i++ % LINES.length];
+    const w = document.getElementById('wrap'); w.classList.remove('said'); void w.offsetWidth; w.classList.add('said');
+    gw.haptic('selection');
+  };
+</script>
+</template>
+
+<template id="sketch-rain">
+<style>
+  .sky{position:absolute;inset:0 0 45%;background:linear-gradient(var(--water),color-mix(in srgb,var(--water) 30%,var(--bg)));cursor:pointer}
+  .sky span{position:absolute;bottom:24px;left:0;right:0;text-align:center;color:#fff;font-weight:600}
+  .ground{position:absolute;inset:55% 0 0;display:flex;justify-content:space-around;align-items:center;font-size:52px}
+  .ground div{transition:filter .6s,transform .6s;filter:saturate(.3)}
+  .wet{filter:none!important;transform:translateY(-6px)}
+  [data-motion="reduced"] .ground div{transition:none}
+  .drop{position:absolute;top:0;width:2px;height:14px;background:#fff;opacity:.8;border-radius:2px;animation:fall .7s linear forwards}
+  @keyframes fall{to{transform:translateY(55vh);opacity:0}}
+</style>
+<div class="sky" id="sky"><span>Tap the sky</span></div>
+<div class="ground"><div>🌿</div><div style="filter:none">🪴</div><div>🌱</div></div>
+<script>
+  const sky = document.getElementById('sky');
+  sky.onclick = () => {
+    rain();
+    if (!gw.reducedMotion) for (let k = 0; k < 40; k++) setTimeout(() => {
+      const d = document.createElement('i'); d.className = 'drop'; d.style.left = Math.random()*100 + '%';
+      sky.appendChild(d); setTimeout(() => d.remove(), 800); }, k * 30);
+    setTimeout(() => document.querySelectorAll('.ground div').forEach(p => p.classList.add('wet')), gw.reducedMotion ? 0 : 900);
+  };
+  function rain(){ const c = gw.audio(); if (!c) return;
+    const len = c.sampleRate * 1.4, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < len; k++) d[k] = (Math.random()*2 - 1) * (1 - k/len);
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'bandpass'; f.frequency.value = 1800; g.gain.value = 0.25;
+    src.buffer = buf; src.connect(f).connect(g).connect(c.destination); src.start(); }
+</script>
+</template>
+
+<!-- ================================ PAGE SHELL: leave as it is ================================ -->
+<style>
+  :root{--bg:#F4F1EA;--ink:#17150F;--mute:#6E685B;--line:rgba(23,21,15,.12);--chip:rgba(23,21,15,.06);--raise:#fff;--focus:#2F6BFF;--key:#FFC629;--key0:#E6E1D6;
+    --same:#2F6BFF;--diff:#1F9D6B;--borrowed:#C98A00;--radical:#E5482B;color-scheme:light}
+  html[data-ui="dark"]{--bg:#141310;--ink:#F1EEE6;--mute:#A29C8F;--line:rgba(241,238,230,.13);--chip:rgba(241,238,230,.07);--raise:#1E1C18;--focus:#7FA6FF;--key0:#3A3730;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  html.locked,html.locked body{overflow:hidden}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+  .wrap{padding:0 clamp(16px,4vw,40px)}
+
+  .top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;padding-top:32px;padding-bottom:8px}
+  h1{margin:0;font-size:22px;letter-spacing:-.01em;line-height:1.25}
+  .lede{margin:4px 0 0;color:var(--mute);max-width:60em}
+  .controls{display:flex;flex-wrap:wrap;gap:10px 8px}
+  .seg{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}
+  .seg button,.tog{position:relative;border:0;background:none;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--mute);transition-property:background-color,color,box-shadow,scale;transition-duration:.15s;transition-timing-function:cubic-bezier(.2,0,0,1)}
+  .seg button[aria-pressed="true"]{background:var(--raise);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .seg button[hidden]{display:none}
+  .tog{background:var(--chip)}
+  .tog[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+  .row-h{margin:32px 0 12px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+  .set[hidden]{display:none}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,280px));gap:32px 24px;align-items:start;padding-top:20px}
+  .set.desk .cards{grid-template-columns:minmax(0,1280px);gap:40px;padding-top:0}
+  .set.compact .cards{padding-top:0}
+  .sets{padding-bottom:120px}
+  .card{min-width:0;display:flex;flex-direction:column;gap:10px}
+
+  /* Caption above the frame: key, name, one sentence */
+  .cap{display:flex;align-items:flex-start;gap:10px}
+  .cap p{margin:0;flex:1;min-width:0;color:var(--mute);font-size:14px;text-wrap:pretty}
+  .cap b{color:var(--ink);font-weight:600}
+  .k{display:inline-block;flex:none;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--key);color:#17150F;padding:4px 6px;border-radius:5px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .k.k0{background:var(--key0);color:var(--ink)}
+  .icon{position:relative;border:0;background:var(--chip);width:30px;height:30px;border-radius:999px;display:grid;place-items:center;cursor:pointer;flex:none;transition-property:background-color,scale;transition-duration:.15s;transition-timing-function:cubic-bezier(.2,0,0,1)}
+  .icon svg{width:15px;height:15px}
+
+  /* The frame: the sketch renders at true size, then scales to fit */
+  .stage{position:relative;width:100%}
+  .shot{position:absolute;left:50%;top:0;translate:-50% 0;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line),0 12px 30px -18px rgba(23,21,15,.35)}
+  .shot iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+  .shot.buzz{animation:buzz .32s ease-out}
+  @keyframes buzz{30%{box-shadow:0 0 0 1px var(--line),0 0 0 6px color-mix(in srgb,var(--focus) 45%,transparent)}}
+
+  .shield{display:none;position:absolute;inset:0;border:0;background:none;cursor:pointer;z-index:2}
+  .shield span{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;white-space:nowrap}
+  .narrow .card:not(.is-focus) .shield{display:block}
+  .tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 11px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .tag.on{opacity:1}
+  .err{display:none;position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:#B42318;color:#fff;font-size:13px;padding:9px 12px;border-radius:10px}
+  .err.on{display:block}
+  .missing{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute);font-size:14px;border-radius:14px;box-shadow:0 0 0 1px var(--line) inset}
+
+  /* Under the frame: kind, what to try, what it answers, then Replay and Pick */
+  .under{display:flex;flex-direction:column;gap:6px}
+  .meta{margin:0;font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .meta .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,var(--mute));margin-right:6px;vertical-align:1px}
+  .k-same{--c:var(--same)}.k-diff{--c:var(--diff)}.k-borrowed{--c:var(--borrowed)}.k-radical{--c:var(--radical)}
+  .facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;color:var(--mute)}
+  .facts dt{font-weight:600;color:var(--ink)}
+  .facts dd{margin:0;text-wrap:pretty}
+  .foot{display:flex;gap:8px;margin-top:2px}
+  .btn{position:relative;border:0;background:var(--chip);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;transition-property:background-color,color,scale;transition-duration:.15s;transition-timing-function:cubic-bezier(.2,0,0,1)}
+  .btn svg{width:14px;height:14px}
+  .pick[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .set.compact .under,.set.compact .cap p .note{display:none}
+  .set:not(.desk) .cap p .note,.set.desk .under .note2{display:none}
+  .note2{margin:0 0 2px;font-size:14px;text-wrap:pretty}
+  .set:not(.desk) .cap p{color:var(--ink)}
+  .card.is-focus .cap p .note{display:inline}
+  .card.is-focus .under .note2{display:none}
+
+  /* Hit areas of at least 40px, press feedback */
+  .seg button::after,.tog::after{content:"";position:absolute;inset:-5px 0}
+  .icon::after{content:"";position:absolute;inset:-5px}
+  .btn::after{content:"";position:absolute;inset:-3px 0}
+  .btn:has(svg){padding-left:11px}
+  .seg button:active,.tog:active,.icon:active,.btn:active{scale:.96}
+  .icon:disabled{opacity:.35;cursor:default;scale:1}
+  .pk{position:relative;width:14px;height:14px;flex:none}
+  .pk svg{position:absolute;inset:0;width:14px;height:14px;transition-property:opacity,scale,filter;transition-duration:.2s;transition-timing-function:cubic-bezier(.2,0,0,1)}
+  .pk .i-check,.pick[aria-pressed="true"] .pk .i-plus{opacity:0;scale:.25;filter:blur(4px)}
+  .pick[aria-pressed="true"] .pk .i-check{opacity:1;scale:1;filter:none}
+  h1{text-wrap:balance}
+
+  /* Entrances: open big in three steps, the pick bar rises */
+  @keyframes gw-in{from{opacity:0;translate:0 8px}}
+  @keyframes gw-fade{from{opacity:0}}
+  .card.is-focus,.fbar.on{animation:gw-fade .18s ease-out}
+  .card.is-focus .stage{animation:gw-in .26s cubic-bezier(.2,0,0,1) both}
+  .card.is-focus .cap{animation:gw-in .26s cubic-bezier(.2,0,0,1) .09s both}
+  .card.is-focus .under{animation:gw-in .26s cubic-bezier(.2,0,0,1) .18s both}
+  .pickbar.on{animation:gw-in .24s cubic-bezier(.2,0,0,1)}
+  .rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
+
+  /* Open big */
+  .card.is-focus{position:fixed;inset:0;z-index:40;background:var(--bg);padding:64px clamp(16px,4vw,40px) calc(16px + env(safe-area-inset-bottom));gap:12px}
+  .card.is-focus .foot,.card.is-focus .cap .icon{display:none}
+  .card.is-focus .stage{flex:1;min-height:0;order:1}
+  .card.is-focus .shot{top:50%;translate:-50% -50%}
+  .card.is-focus .cap,.card.is-focus .under{order:2;max-width:640px;width:100%;margin:0 auto}
+  .card.is-focus .under{order:3;max-height:24vh;overflow:auto}
+  .set.compact .card.is-focus .under{display:flex}
+  .set.compact .card.is-focus .cap p .note{display:inline}
+  .narrow .card.is-focus{padding-left:10px;padding-right:10px}
+  .fbar{position:fixed;top:0;left:0;right:0;z-index:41;display:none;align-items:center;gap:8px;padding:12px clamp(12px,3vw,32px);padding-top:calc(12px + env(safe-area-inset-top))}
+  .fbar.on{display:flex}
+  .fbar .title{flex:1;min-width:0;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fbar .title small{color:var(--mute);font-weight:400;margin-left:6px;font-variant-numeric:tabular-nums}
+
+  /* Phone: swipe between sketches */
+  .narrow .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 calc(-1 * clamp(16px,4vw,40px));padding:20px 7vw 0;scrollbar-width:none}
+  .narrow .cards::-webkit-scrollbar{display:none}
+  .narrow .card{flex:0 0 86vw;scroll-snap-align:center}
+  .narrow .row-h{display:none}
+  .dots{display:none;justify-content:center;align-items:center;gap:0;position:fixed;left:0;right:0;bottom:calc(2px + env(safe-area-inset-bottom));z-index:5}
+  .narrow .dots{display:flex}
+  .dots button{width:var(--dw,24px);height:40px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+  .dots button::before{content:"";width:7px;height:7px;border-radius:4px;background:var(--line);transition-property:width,background-color;transition-duration:.2s;transition-timing-function:cubic-bezier(.2,0,0,1)}
+  .dots button[aria-current="true"]::before{background:var(--ink);width:18px}
+  .narrow .pickbar.on~.dots{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+  /* Pick bar */
+  .pickbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(680px,calc(100% - 24px));display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--raise);border-radius:27px;padding:10px 10px 10px 18px;box-shadow:0 0 0 1px var(--line),0 18px 40px -16px rgba(0,0,0,.35)}
+  .pickbar.on{display:flex}
+  .pickbar .what{font-weight:600;font-size:14px;flex:1 1 100%;min-width:0}
+  .pickbar input{flex:1;min-width:0;border:0;background:var(--chip);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;color:var(--ink)}
+  .pickbar .go{background:var(--ink);color:var(--bg)}
+  .copybox{flex:1 1 100%;font:inherit;font-size:13px;border:0;border-radius:12px;padding:8px 12px;background:var(--chip);color:var(--ink);display:none;resize:none}
+  .copybox.on{display:block}
+  .credit{text-align:center;color:var(--mute);font-size:12px;margin:0;padding:0 0 110px}
+  .narrow .credit{display:none}
+
+  @media (prefers-reduced-motion:reduce){.shot.buzz{animation:none;outline:3px solid var(--focus)}.tag{transition:none}}
+  .rm .shot.buzz{outline:3px solid var(--focus)}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div>
+    <h1 id="title"></h1>
+    <p class="lede" id="lede"></p>
+  </div>
+  <div class="controls" id="controls"></div>
+</header>
+<main class="sets wrap" id="sets"></main>
+<div class="fbar" id="fbar">
+  <button class="icon" id="fprev" aria-label="Previous sketch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
+  <div class="title" id="ftitle"></div>
+  <button class="icon" id="fnext" aria-label="Next sketch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
+  <button class="btn pick" id="fpick" aria-pressed="false">Pick</button>
+  <button class="icon" id="fclose" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+</div>
+<div class="pickbar" id="pickbar" role="region" aria-label="Your pick">
+  <div class="what" id="what"></div>
+  <input id="why" placeholder="Why this one? One line" aria-label="Why you picked it">
+  <button class="btn go" id="copy">Copy your pick</button>
+  <button class="btn" id="clear">Clear</button>
+  <textarea class="copybox" id="copybox" rows="2" readonly aria-label="Your pick, to copy"></textarea>
+</div>
+<nav class="dots" id="dots" aria-label="Sketches"></nav>
+<p class="credit">Made with go-wide, from The Weekend Project</p>
+
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('go-wide-data').textContent);
+  const SK = DATA.sketches || [];
+  const WEB = DATA.platform === 'web';
+  const LIVE = DATA.live || null;
+  const KEY = 'go-wide:' + location.pathname;
+  const sysDark = matchMedia('(prefers-color-scheme: dark)');
+  const sysReduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrowMQ = matchMedia('(max-width: 640px)');
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  delete saved.width;
+  const ui = Object.assign({ theme: sysDark.matches ? 'dark' : 'light', width: narrowMQ.matches ? 'phone' : 'both',
+    sound: true, reduce: false, picks: [], why: '' }, saved);
+  ui.picks = (ui.picks || []).filter(id => SK.some(s => s.id === id));
+  const save = () => { const { width, ...keep } = ui; localStorage.setItem(KEY, JSON.stringify(keep)); };
+  const reduced = () => ui.reduce || sysReduce.matches;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const label = s => s.yours ? 'Yours' : (s.n ? s.n + ', ' : '') + s.name;
+  const isLive = s => LIVE && (s.base === 'live' || (s.yours && !s.image && !document.getElementById('sketch-' + s.id)));
+  const kindClass = k => { k = (k || '').toLowerCase();
+    return k.includes('same') ? 'k-same' : k.includes('different') ? 'k-diff' : k.includes('borrow') ? 'k-borrowed' : k.includes('radical') ? 'k-radical' : ''; };
+  const HAPTIC = { light: 'light tap', medium: 'firm tap', heavy: 'heavy thud', success: 'success: two quick taps',
+    warning: 'warning: three taps', error: 'error buzz', selection: 'tick' };
+
+  document.title = 'Going wide: ' + (DATA.screen || '');
+  document.getElementById('title').textContent = 'Going wide: ' + (DATA.screen || '');
+  const nIdeas = SK.filter(s => !s.yours).length;
+  document.getElementById('lede').textContent = (DATA.app ? DATA.app + '. ' : '')
+    + (SK.some(s => s.yours) ? 'Yours and ' : '') + nIdeas + (nIdeas === 1 ? ' sketch' : ' sketches')
+    + (LIVE ? ', on the real page' : '') + '. Try each one, then pick the one to build.';
+
+  /* ---------- Helper that runs inside each sketch ---------- */
+  function gwHelper(){
+    var html = document.documentElement, ctx = null, subs = [], live = !!window.__gwLive;
+    function send(m){ m.gw = 1; try { parent.postMessage(m, '*'); } catch (e) {} }
+    var st = live ? window.__gwState : { theme: html.dataset.theme, reduced: html.dataset.motion === 'reduced', sound: html.dataset.sound === 'on' };
+    var gw = window.gw = {
+      get theme(){ return st.theme; }, get reducedMotion(){ return st.reduced; }, get soundOn(){ return st.sound; },
+      on: function(fn){ subs.push(fn); },
+      haptic: function(kind){ send({ t: 'haptic', kind: kind || 'light' }); },
+      audio: function(){ if (!st.sound) return null;
+        if (!ctx){ var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); }
+        if (ctx.state === 'suspended') ctx.resume(); return ctx; },
+      tone: function(freq, dur, type, gain){ var c = gw.audio(); if (!c) return;
+        var o = c.createOscillator(), g = c.createGain(), t = c.currentTime; dur = dur || .12;
+        o.type = type || 'sine'; o.frequency.value = freq || 660;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain || .15, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02); }
+    };
+    addEventListener('message', function(e){ var d = e.data; if (!d || !d.gwState) return;
+      st = { theme: d.theme, reduced: d.reduced, sound: d.sound };
+      if (!live){ html.dataset.theme = d.theme; html.dataset.motion = d.reduced ? 'reduced' : 'full'; html.dataset.sound = d.sound ? 'on' : 'off'; html.style.colorScheme = d.theme; }
+      if (!d.sound && ctx) ctx.suspend();
+      subs.forEach(function(f){ try { f(gw); } catch (err) { send({ t: 'error', msg: String(err && err.message || err) }); } }); });
+    addEventListener('error', function(e){ var el = e.target;
+      if (el && el !== window && el.tagName){
+        if (el.classList.contains('gw-shot')){ el.hidden = true; var m = document.querySelector('.gw-missing'); if (m) m.hidden = false; send({ t: 'error', msg: 'Missing screenshot: ' + el.getAttribute('src') }); return; }
+        if (live) return;
+        send({ t: 'error', msg: 'Couldn’t load ' + (el.currentSrc || el.src || el.href || el.tagName.toLowerCase()) }); return; }
+      send({ t: 'error', msg: e.message || 'Script error', line: e.lineno }); }, true);
+    addEventListener('unhandledrejection', function(e){ send({ t: 'error', msg: String(e.reason && e.reason.message || e.reason) }); });
+    if (document.readyState === 'complete') send({ t: 'ready' }); else addEventListener('load', function(){ send({ t: 'ready' }); });
+    if (!live && html.hasAttribute('data-autoh')){ var lastH = 0, report = function(){ var h = Math.ceil(document.body.getBoundingClientRect().height);
+        if (Math.abs(h - lastH) > 1){ lastH = h; send({ t: 'size', h: h }); } };
+      addEventListener('DOMContentLoaded', function(){ new ResizeObserver(report).observe(document.body); report(); }); addEventListener('load', report); }
+  }
+  const BASE = '[hidden]{display:none!important}html[data-autoh],html[data-autoh] body{min-height:0!important}html,body{margin:0;min-height:100%;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}*{box-sizing:border-box}'
+    + '.gw-shot{display:block;width:100%;height:auto;outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}html[data-theme=dark] .gw-shot{outline-color:rgba(255,255,255,.1)}.gw-missing{margin:0;padding:40px 24px;text-align:center;font:15px/1.4 system-ui;color:#888}';
+  const shared = document.getElementById('shared');
+
+  function doc(s){
+    let body;
+    if (s.image) body = '<img class="gw-shot" src="' + esc(s.image) + '" alt="' + esc(s.name) + '"><p class="gw-missing" hidden>Add your screenshot at ' + esc(s.image) + '</p>';
+    else { const t = document.getElementById('sketch-' + s.id); if (!t) return null; body = t.innerHTML; }
+    return '<!doctype html><html data-theme="' + ui.theme + '" data-motion="' + (reduced() ? 'reduced' : 'full') + '" data-sound="' + (ui.sound ? 'on' : 'off')
+      + '"' + (s.height === 'auto' ? ' data-autoh' : '') + ' style="color-scheme:' + ui.theme + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<style>' + BASE + '</style><script>(' + gwHelper.toString() + ')();<\/script>' + (shared ? shared.innerHTML : '')
+      + '</head><body>' + body + '</body></html>';
+  }
+
+  /* Live: load the real page, then add the helper and the sketch's own styles and scripts to it */
+  function inject(c){
+    let d = null; try { d = c.frame.contentDocument; } catch (e) {}
+    if (!d || !d.documentElement){
+      return fail(c, 'Live needs go-wide.html on the same address as your app (' + LIVE + '). Put this file inside the app’s own folder, or draw this one as a sketch instead.'); }
+    if (d.URL === 'about:blank') return;
+    const w = c.frame.contentWindow;
+    w.__gwLive = 1; w.__gwState = { theme: ui.theme, reduced: reduced(), sound: ui.sound };
+    const add = (tag, text, where) => { const el = d.createElement(tag); el.textContent = text; (where || d.body).appendChild(el); };
+    add('script', '(' + gwHelper.toString() + ')();', d.head);
+    const t = document.getElementById('sketch-' + c.s.id);
+    if (t) [...t.content.childNodes].forEach(n => {
+      if (n.nodeName === 'STYLE') add('style', n.textContent, d.head);
+      else if (n.nodeName === 'SCRIPT') add('script', n.textContent);
+      else if (n.nodeType === 1) d.body.appendChild(d.importNode(n, true));
+    });
+  }
+
+  /* ---------- Controls ---------- */
+  const controls = document.getElementById('controls');
+  function seg(name, opts, get, set){
+    const g = document.createElement('div'); g.className = 'seg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', name);
+    opts.forEach(([v, l]) => { const b = document.createElement('button'); b.textContent = l; b.dataset.v = v;
+      b.onclick = () => { set(v); sync(); }; g.appendChild(b); });
+    g.sync = () => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === get()));
+    controls.appendChild(g); return g;
+  }
+  function tog(text, get, set){
+    const b = document.createElement('button'); b.className = 'tog'; b.textContent = text;
+    b.onclick = () => { set(!get()); sync(); }; b.sync = () => b.setAttribute('aria-pressed', get());
+    controls.appendChild(b); return b;
+  }
+  const C = [];
+  C.push(seg('Theme', [['light', 'Light'], ['dark', 'Dark']], () => ui.theme, v => ui.theme = v));
+  let widthSeg = null;
+  if (WEB) C.push(widthSeg = seg('Width', [['both', 'Both'], ['desktop', 'Desktop'], ['phone', 'Phone']], () => ui.width, v => { ui.width = v; showSets(); }));
+  if (SK.some(s => s.sound)) C.push(tog('Sound', () => ui.sound, v => ui.sound = v));
+  C.push(tog('Reduce motion', () => ui.reduce, v => ui.reduce = v));
+
+  function sync(){
+    document.documentElement.dataset.ui = ui.theme;
+    document.documentElement.classList.toggle('rm', reduced());
+    C.forEach(c => c.sync());
+    const msg = { gwState: 1, theme: ui.theme, reduced: reduced(), sound: ui.sound };
+    all().forEach(c => { try { c.frame.contentWindow && c.frame.contentWindow.postMessage(msg, '*'); } catch (e) {} });
+    syncPicks(); save();
+  }
+
+  /* ---------- Sets of cards: one for apps; Desktop and Phone rows for the web ---------- */
+  const setsEl = document.getElementById('sets');
+  const ICON_OPEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg>';
+  const PK = '<span class="pk" aria-hidden="true"><svg class="i-plus" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg><svg class="i-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span>';
+  document.getElementById('fpick').innerHTML = PK + '<span class="pt">Pick</span>';
+  const ICON_REPLAY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>';
+  const SETS = {}, byStage = new WeakMap();
+  const all = () => Object.values(SETS).flatMap(x => x.cards);
+  const DEFS = WEB ? { desk: { title: 'Desktop', kind: 'browser' }, phone: { title: 'Phone, 390px', kind: 'phone' } } : { main: { title: '', kind: null } };
+
+  function ensureSet(name){
+    if (SETS[name]) return SETS[name];
+    const def = DEFS[name], el = document.createElement('section');
+    el.className = 'set ' + name;
+    el.innerHTML = (def.title ? '<h2 class="row-h">' + def.title + '</h2>' : '') + '<div class="cards"></div>';
+    setsEl.appendChild(el);
+    const set = { name, def, el, list: el.querySelector('.cards'), cards: [] };
+    SETS[name] = set;
+    set.cards = SK.map((s, i) => makeCard(set, s, i));
+    return set;
+  }
+  function makeCard(set, s, i){
+    const el = document.createElement('article'); el.className = 'card'; el.id = 'card-' + set.name + '-' + s.id;
+    const live = isLive(s);
+    const note = s.note || (s.yours && live ? 'As it is today.' : '');
+    el.innerHTML = '<div class="cap"><span class="k' + (s.yours ? ' k0' : '') + '">' + (s.yours ? 'Yours' : esc(s.n ?? '•')) + '</span>'
+      + '<p><b>' + esc(s.yours ? (live ? 'Now' : 'Yours') : s.name) + '.</b>' + (note ? '<span class="note"> ' + esc(note) + '</span>' : '') + '</p>'
+      + '<button class="icon open" aria-label="Open ' + esc(s.name) + ' big">' + ICON_OPEN + '</button></div>'
+      + '<div class="stage"><div class="shot"><iframe title="' + esc(s.name) + (set.def.title ? ', ' + set.def.title : '') + '"></iframe></div>'
+      + '<button class="shield" aria-label="Open ' + esc(s.name) + ' to try it"><span>Tap to try</span></button>'
+      + '<div class="tag" aria-live="polite"></div><div class="err" role="alert"></div></div>'
+      + '<div class="under">' + (note ? '<p class="note2">' + esc(note) + '</p>' : '')
+      + ((s.kind || s.layer || s.standIns) ? '<p class="meta">' + (s.kind ? '<span class="' + kindClass(s.kind) + '"><i class="dot"></i>' + esc(s.kind) + '</span>' : '')
+        + (s.layer ? '<span>' + esc(s.layer) + '</span>' : '') + (s.standIns ? '<span title="Striped words are stand-ins for you to write">Stand-in words</span>' : '') + '</p>' : '')
+      + ((s.try || s.answers) ? '<dl class="facts">' + (s.try ? '<dt>Try</dt><dd>' + esc(s.try) + '</dd>' : '')
+      + (s.answers ? '<dt>Answers</dt><dd>' + esc(s.answers) + '</dd>' : '') + '</dl>' : '')
+      + '<div class="foot"><button class="btn replay">' + ICON_REPLAY + 'Replay</button><button class="btn pick" aria-pressed="false">' + PK + '<span class="pt">Pick</span></button></div></div>';
+    set.list.appendChild(el);
+    const c = { s, i, set, el, live, stage: el.querySelector('.stage'), shot: el.querySelector('.shot'), frame: el.querySelector('iframe'),
+      tag: el.querySelector('.tag'), err: el.querySelector('.err'), loaded: false, errors: [] };
+    c.kind = set.def.kind || frameOf(s);
+    el.querySelector('.open').onclick = () => openBig(c);
+    el.querySelector('.shield').onclick = () => openBig(c);
+    el.querySelector('.replay').onclick = () => render(c);
+    el.querySelector('.pick').onclick = () => togglePick(s.id);
+    if (live) c.frame.addEventListener('load', () => inject(c));
+    byStage.set(c.stage, c); ro.observe(c.stage);
+    render(c);
+    return c;
+  }
+  function fail(c, msg){
+    c.frame.hidden = true; c.shot.style.visibility = 'hidden';
+    const m = document.createElement('div'); m.className = 'missing'; m.textContent = msg; c.stage.appendChild(m);
+    c.errors.push(msg); console.error('[go-wide] ' + c.s.name + ': ' + msg);
+  }
+  function render(c){
+    c.loaded = false; c.errors = []; c.err.classList.remove('on');
+    const old = c.stage.querySelector('.missing'); if (old) old.remove();
+    c.frame.hidden = false; c.shot.style.visibility = '';
+    if (c.live){
+      c.frame.removeAttribute('srcdoc');
+      if (c.frame.getAttribute('src') === LIVE){ try { c.frame.contentWindow.location.reload(); return; } catch (e) {} }
+      c.frame.src = LIVE; return; }
+    const html = doc(c.s);
+    if (html == null) return fail(c, 'No sketch yet. Add <template id="sketch-' + c.s.id + '"> to this file.');
+    c.frame.srcdoc = html;
+  }
+  function frameOf(s){ return s.frame || (WEB ? 'browser' : 'phone'); }
+  function dims(c){
+    const s = c.s, k = c.kind;
+    if (k === 'phone') return { w: 390, h: 844 };
+    if (k === 'browser') return { w: 1280, h: s.height === 'auto' && !c.live ? (c.autoH || 720) : (+s.height || 800) };
+    return { w: s.width || 360, h: s.height || 360 };
+  }
+  function layout(c){
+    const d = dims(c), focus = c.el.classList.contains('is-focus');
+    let w = d.w, h = d.h, sc, radius = 14;
+    if (focus){
+      c.stage.style.height = ''; const r = c.stage.getBoundingClientRect();
+      if (narrowMQ.matches && c.kind === 'phone'){ sc = r.width / w; h = Math.floor(r.height / sc); }
+      else sc = Math.min(r.width / w, r.height / h, c.kind === 'browser' ? 1 : 1.2);
+    } else {
+      const max = c.kind === 'phone' ? 280 : c.kind === 'browser' ? 1280 : 480;
+      sc = Math.min(c.stage.clientWidth, max) / w;
+      if (c.kind !== 'browser') sc = Math.min(sc, innerHeight * .7 / h);
+      c.stage.style.height = Math.round(h * sc) + 'px';
+    }
+    if (c.kind === 'phone' && !(focus && narrowMQ.matches)) radius = Math.round(36 * sc);
+    c.frame.style.width = w + 'px'; c.frame.style.height = h + 'px'; c.frame.style.transform = 'scale(' + sc + ')';
+    c.shot.style.width = Math.round(w * sc) + 'px'; c.shot.style.height = Math.round(h * sc) + 'px'; c.shot.style.borderRadius = radius + 'px';
+  }
+  const ro = new ResizeObserver(es => es.forEach(e => { const c = byStage.get(e.target); if (!c) return;
+    const f = c.el.classList.contains('is-focus'), k = Math.round(e.contentRect.width) + (f ? 'x' + Math.round(e.contentRect.height) : '');
+    if (c.lastK !== k){ c.lastK = k; layout(c); } }));
+
+  function visible(){
+    if (!WEB) return ['main'];
+    if (ui.width === 'both' && narrowMQ.matches) ui.width = 'phone';
+    return ui.width === 'both' ? ['desk', 'phone'] : [ui.width === 'desktop' ? 'desk' : 'phone'];
+  }
+  function showSets(){
+    const v = visible();
+    v.forEach(ensureSet);
+    Object.values(SETS).forEach(x => { x.el.hidden = !v.includes(x.name); x.el.classList.toggle('compact', WEB && x.name === 'phone' && v.length === 2); });
+    if (widthSeg) widthSeg.querySelector('[data-v="both"]').hidden = narrowMQ.matches;
+    Object.values(SETS).forEach(x => x.cards.forEach(layout));
+    buildDots(); sync();
+  }
+  const primary = () => SETS[visible()[0]];
+
+  /* ---------- Messages from sketches ---------- */
+  addEventListener('message', e => {
+    const d = e.data; if (!d || !d.gw) return;
+    const c = all().find(k => { try { return k.frame.contentWindow === e.source; } catch (x) { return false; } }); if (!c) return;
+    if (d.t === 'ready'){ c.loaded = true; }
+    else if (d.t === 'size'){ c.autoH = d.h; layout(c); }
+    else if (d.t === 'error'){
+      c.errors.push(d.msg); console.error('[go-wide] ' + c.s.name + ': ' + d.msg + (d.line ? ' (line ' + d.line + ')' : ''));
+      c.err.textContent = 'This sketch hit an error: ' + d.msg; c.err.classList.add('on'); }
+    else if (d.t === 'haptic'){
+      c.shot.classList.remove('buzz'); void c.shot.offsetWidth; c.shot.classList.add('buzz');
+      c.tag.textContent = 'Haptic: ' + (HAPTIC[d.kind] || d.kind); c.tag.classList.add('on');
+      clearTimeout(c.tagT); c.tagT = setTimeout(() => c.tag.classList.remove('on'), 1400); }
+  });
+
+  /* ---------- Open big ---------- */
+  const fbar = document.getElementById('fbar');
+  let cur = null, pushed = false;
+  function openBig(c, fromHistory){
+    if (cur === c) return;
+    if (cur) cur.el.classList.remove('is-focus');
+    cur = c; const list = c.set.cards;
+    c.el.classList.add('is-focus'); c.el.setAttribute('role', 'dialog'); c.el.setAttribute('aria-modal', 'true');
+    document.documentElement.classList.add('locked'); fbar.classList.add('on');
+    document.getElementById('ftitle').innerHTML = esc(label(c.s)) + '<small>' + (WEB ? c.set.def.title.split(',')[0] + ' · ' : '') + (c.i + 1) + ' of ' + list.length + '</small>';
+    document.getElementById('fprev').disabled = c.i === 0; document.getElementById('fnext').disabled = c.i === list.length - 1;
+    syncPicks(); requestAnimationFrame(() => layout(c));
+    if (!fromHistory){ const h = '#' + c.s.id; if (location.hash) history.replaceState({ gw: 1 }, '', h); else { history.pushState({ gw: 1 }, '', h); pushed = true; } }
+    document.getElementById('fclose').focus({ preventScroll: true });
+  }
+  function closeBig(fromHistory){
+    if (!cur) return; const c = cur; cur = null;
+    c.el.classList.remove('is-focus'); c.el.removeAttribute('role'); c.el.removeAttribute('aria-modal');
+    document.documentElement.classList.remove('locked'); fbar.classList.remove('on'); syncPicks();
+    requestAnimationFrame(() => { layout(c); c.el.scrollIntoView({ block: 'nearest', inline: 'center' }); c.el.querySelector('.open').focus({ preventScroll: true }); });
+    if (fromHistory){ pushed = false; return; }
+    if (pushed){ pushed = false; history.back(); } else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+  const step = n => { if (!cur) return; const t = cur.set.cards[cur.i + n]; if (t) openBig(t); };
+  document.getElementById('fclose').onclick = () => closeBig();
+  document.getElementById('fprev').onclick = () => step(-1);
+  document.getElementById('fnext').onclick = () => step(1);
+  document.getElementById('fpick').onclick = () => cur && togglePick(cur.s.id);
+  addEventListener('keydown', e => {
+    if (!cur || e.target.tagName === 'INPUT') return;
+    if (e.key === 'Escape') closeBig(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+  });
+  const byHash = () => primary() && primary().cards.find(c => '#' + c.s.id === location.hash);
+  addEventListener('popstate', () => { const c = byHash(); if (c) openBig(c, true); else closeBig(true); });
+
+  /* ---------- Picks ---------- */
+  const bar = document.getElementById('pickbar'), why = document.getElementById('why'), copybox = document.getElementById('copybox');
+  why.value = ui.why || '';
+  why.oninput = () => { ui.why = why.value; save(); };
+  function togglePick(id){ ui.picks = ui.picks.includes(id) ? ui.picks.filter(x => x !== id) : [...ui.picks, id]; copybox.classList.remove('on'); syncPicks(); save(); }
+  function pickText(){
+    const ps = ui.picks.map(id => SK.find(s => s.id === id)).filter(Boolean).map(label);
+    if (!ps.length) return '';
+    const list = ps.length === 1 ? ps[0] : ps.slice(0, -1).join(', ') + ' and ' + ps[ps.length - 1];
+    return (ps.length > 1 ? 'My pick: combine ' : 'My pick: ') + list + '.' + (ui.why.trim() ? ' Why: ' + ui.why.trim() : '');
+  }
+  function syncPicks(){
+    all().forEach(c => { const on = ui.picks.includes(c.s.id), b = c.el.querySelector('.pick');
+      b.setAttribute('aria-pressed', on); b.querySelector('.pt').textContent = on ? 'Picked' : 'Pick'; });
+    if (cur){ const on = ui.picks.includes(cur.s.id); const fp = document.getElementById('fpick');
+      fp.setAttribute('aria-pressed', on); fp.querySelector('.pt').textContent = on ? 'Picked' : 'Pick'; }
+    const ps = ui.picks.map(id => SK.find(s => s.id === id)).filter(Boolean);
+    bar.classList.toggle('on', ps.length > 0 && !cur);
+    document.getElementById('what').textContent = ps.length > 1 ? 'Combining ' + ps.map(s => s.name).join(' + ') : ps.length ? 'Your pick: ' + ps[0].name : '';
+  }
+  document.getElementById('clear').onclick = () => { ui.picks = []; ui.why = ''; why.value = ''; copybox.classList.remove('on'); syncPicks(); save(); };
+  document.getElementById('copy').onclick = async () => {
+    const t = pickText(), btn = document.getElementById('copy');
+    let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+      copybox.value = t; copybox.classList.add('on'); copybox.select();
+      try { ok = document.execCommand('copy'); } catch (e2) {} }
+    if (ok){ copybox.classList.remove('on'); btn.textContent = 'Copied. Paste it in your chat'; setTimeout(() => btn.textContent = 'Copy your pick', 2200); }
+    else { copybox.value = t; copybox.classList.add('on'); copybox.select(); btn.textContent = 'Copy the text below'; }
+  };
+
+  /* ---------- Phone: dots ---------- */
+  const dots = document.getElementById('dots');
+  let io = null;
+  function buildDots(){
+    dots.innerHTML = ''; if (io) io.disconnect();
+    const set = primary(); if (!set) return;
+    dots.style.setProperty('--dw', Math.max(16, Math.min(40, Math.floor(innerWidth * .8 / set.cards.length))) + 'px');
+    set.cards.forEach(c => { const b = document.createElement('button'); b.setAttribute('aria-label', label(c.s));
+      b.onclick = () => c.el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); dots.appendChild(b); });
+    if (!narrowMQ.matches) return;
+    io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ const i = set.cards.findIndex(c => c.el === e.target);
+      [...dots.children].forEach((b, k) => b.setAttribute('aria-current', k === i)); } }), { root: set.list, threshold: .6 });
+    set.cards.forEach(c => io.observe(c.el));
+  }
+  function setNarrow(){ document.body.classList.toggle('narrow', narrowMQ.matches); showSets(); }
+  narrowMQ.addEventListener('change', setNarrow);
+  addEventListener('resize', () => { const set = primary(); if (set) dots.style.setProperty('--dw', Math.max(16, Math.min(40, Math.floor(innerWidth * .8 / set.cards.length))) + 'px'); });
+  sysDark.addEventListener('change', () => { if (!saved.theme){ ui.theme = sysDark.matches ? 'dark' : 'light'; sync(); } });
+  sysReduce.addEventListener('change', sync);
+
+  setNarrow();
+  if (location.hash){ const c = byHash(); if (c) openBig(c, true); }
+
+  /* For checking: goWide.status() lists each frame, whether it loaded, and its errors. */
+  window.goWide = { status: () => all().map(c => ({ id: c.s.id, set: c.set.name, name: c.s.name, live: c.live, loaded: c.loaded, errors: c.errors.slice() })) };
+})();
+</script>
+</body>
+</html>
